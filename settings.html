@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Настройки — FreelanceRPG</title>
+<link rel="stylesheet" href="assets/fonts.css?v=3" />
+<script src="assets/lucide.min.js?v=1"></script>
+<link rel="stylesheet" href="styles.css?v=27" />
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><span>FreelanceRPG</span></a>
+      <nav class="nav">
+        <div class="nav-dropdown">
+          <button class="nav-btn nav-trigger" aria-expanded="false" aria-label="Категории">
+            Категории <i data-lucide="chevron-down" class="icon" style="width:1rem;height:1rem"></i>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+            <a class="nav-dropdown-item" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+            <a class="nav-dropdown-item" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+          </div>
+        </div>
+        <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      </nav>
+      <div class="header-right">
+        <a class="badge lvl-badge md" href="profile.html" id="userLevelBadge" title="Мой профиль" aria-label="Мой профиль">23</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Сменить тему"><i data-lucide="sun" class="icon" id="themeIcon"></i></button>
+        <button class="btn btn-primary btn-sm" id="newProjectBtn">Разместить заказ</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Меню"><i data-lucide="menu" class="icon"></i></button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+      <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+      <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+      <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      <button class="btn btn-primary" id="newProjectBtnMobile" style="margin-top:.5rem">Разместить заказ</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div id="settingsPage">
+        <div class="page-head"><h1>Настройки аккаунта</h1></div>
+        <div class="settings-grid">
+          <section class="card panel settings-col">
+            <div class="panel-head"><h2>Профиль</h2></div>
+            <form id="settingsProfileForm" class="settings-form">
+              <div class="field"><label class="field-label">Имя и фамилия</label><input type="text" id="setName" name="name" placeholder="Иван Иванов" /></div>
+              <div class="field"><label class="field-label">Ник (handle)</label><input type="text" id="setNick" name="nickname" placeholder="@user" maxlength="20" /></div>
+              <div class="field"><label class="field-label">Специализация</label><input type="text" id="setSpec" name="specialization" placeholder="Разработчик игр" /></div>
+              <div class="field"><label class="field-label">Город</label><input type="text" id="setCity" name="city" placeholder="Москва" /></div>
+              <div class="field"><label class="field-label">О себе</label><textarea id="setBio" name="bio" rows="4" placeholder="Расскажите о себе..."></textarea></div>
+              <button class="btn btn-primary" type="submit">Сохранить профиль</button>
+            </form>
+          </section>
+
+          <section class="card panel settings-col">
+            <div class="panel-head"><h2>Безопасность</h2></div>
+            <form id="settingsPasswordForm" class="settings-form">
+              <div class="field"><label class="field-label">Текущий пароль</label><input type="password" id="setOldPwd" name="oldPassword" /></div>
+              <div class="field"><label class="field-label">Новый пароль</label><input type="password" id="setNewPwd" name="newPassword" /></div>
+              <div class="field"><label class="field-label">Повторите пароль</label><input type="password" id="setNewPwd2" name="newPassword2" /></div>
+              <button class="btn btn-ghost" type="submit">Сменить пароль</button>
+            </form>
+            <p class="panel-text" style="margin-top:1rem;opacity:.7;">Email сменить можно через поддержку.</p>
+          </section>
+
+          <section class="card panel settings-col">
+            <div class="panel-head"><h2>Уровень и статистика</h2></div>
+            <div class="stat-box" id="setLevelBox"><i data-lucide="trending-up" class="icon"></i><div class="v mono" id="setLevel">—</div><div class="l">Уровень</div></div>
+            <div class="stat-box" id="setXPBox"><i data-lucide="zap" class="icon"></i><div class="v mono" id="setXP">—</div><div class="l">Опыт</div></div>
+            <div class="stat-box" id="setProjectsBox"><i data-lucide="file-text" class="icon"></i><div class="v mono" id="setProjects">—</div><div class="l">Заказов выполнено</div></div>
+            <div class="stat-box" id="setRatingBox"><i data-lucide="star" class="icon"></i><div class="v mono" id="setRating">—</div><div class="l">Рейтинг</div></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-grid"><div class="footer-brand-block"><div class="footer-brand"><span>FreelanceRPG</span></div></div></div>
+      <div class="footer-bottom"><p>© 2026 FreelanceRPG. Все права защищены.</p></div>
+    </div>
+  </footer>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="assets/pixel-icons.js?v=2"></script>
+<script src="app.js?v=19"></script>
+</body>
+</html>

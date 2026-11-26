@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FreelanceRPG — фриланс-биржа с системой уровней</title>
+<meta name="description" content="Берите заказы, повышайте уровень и зарабатывайте. Фриланс-биржа с прозрачной системой роста." />
+<link rel="stylesheet" href="assets/fonts.css?v=3" />
+<script src="assets/lucide.min.js?v=1"></script>
+<link rel="stylesheet" href="styles.css?v=28" />
+</head>
+<body class="bg-quest">
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span>FreelanceRPG</span>
+      </a>
+
+      <nav class="nav">
+        <div class="nav-dropdown">
+          <button class="nav-btn nav-trigger" aria-expanded="false" aria-label="Категории">
+            Категории <i data-lucide="chevron-down" class="icon" style="width:1rem;height:1rem"></i>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+            <a class="nav-dropdown-item" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+            <a class="nav-dropdown-item" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+          </div>
+        </div>
+        <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      </nav>
+
+      <div class="header-right">
+        <a class="badge lvl-badge md" href="profile.html" id="userLevelBadge" title="Мой профиль" aria-label="Мой профиль">23</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Сменить тему">
+          <i data-lucide="sun" class="icon" id="themeIcon"></i>
+        </button>
+        <button class="btn btn-primary btn-sm" id="newProjectBtn">Разместить заказ</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Меню">
+          <i data-lucide="menu" class="icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+      <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+      <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+      <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      <button class="btn btn-primary" id="newProjectBtnMobile" style="margin-top:.5rem">Разместить заказ</button>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-blob b1"></div>
+    <div class="hero-blob b2"></div>
+    <div class="hero-dots frpg-dots"></div>
+    <div class="container hero-content">
+      <span class="hero-pill"><i data-lucide="sparkles" class="icon" style="width:1rem;height:1rem"></i>Фриланс-биржа с системой уровней</span>
+      <h1>Работа, в которой <span class="text-gradient">растёт твой уровень</span></h1>
+      <p class="lead">Берите заказы, повышайте уровень и зарабатывайте. Прозрачная система роста на фриланс-бирже нового поколения.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="projects.html"><i data-lucide="play" class="icon" style="width:1.25rem;height:1.25rem"></i>Найти заказ</a>
+        <a class="btn btn-outline btn-lg" href="specialists.html"><i data-lucide="users" class="icon" style="width:1.25rem;height:1.25rem"></i>Найти специалиста</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="container">
+
+      <!-- Профиль + категории -->
+      <section class="section">
+        <div>
+          <div class="cat-head">
+            <h2>Категории</h2>
+            <span id="catTotal"></span>
+          </div>
+          <div class="cat-grid" id="categoriesGrid"></div>
+        </div>
+      </section>
+
+      <!-- Свежие заказы -->
+      <section class="section">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Свежие заказы</h2>
+            <p>Последние публикации на бирже — смотреть можно без регистрации.</p>
+          </div>
+          <a class="link-more" href="projects.html">Все заказы<i data-lucide="arrow-right" class="icon"></i></a>
+        </div>
+        <div class="grid-3" id="guestOrders"></div>
+      </section>
+
+      <!-- Топ специалистов -->
+      <section class="section">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Топ специалистов</h2>
+            <p>Высокие оценки, опыт и открытые к сотрудничеству профили.</p>
+          </div>
+          <a class="link-more" href="specialists.html">Все специалисты<i data-lucide="arrow-right" class="icon"></i></a>
+        </div>
+        <div class="grid-3" id="guestSpecialists"></div>
+      </section>
+
+      <!-- Достижения -->
+      <section class="section" id="achievements">
+        <div class="section-head">
+          <h2>Достижения</h2>
+          <p>Получайте знаки отличия за свою работу. Каждое достижение — это отметка в вашем профиле.</p>
+        </div>
+        <div class="grid-3" id="achievementsGrid"></div>
+      </section>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- CTA баннер -->
+      <section class="section">
+        <div class="cta-banner">
+          <div class="blob b1"></div>
+          <div class="blob b2"></div>
+          <div class="cta-inner">
+            <div>
+              <h2>Готовы начать работу?</h2>
+              <p>Зарегистрируйтесь, заполните профиль и возьмите первый заказ. Каждый выполненный заказ повышает ваш уровень и открывает более дорогие задачи.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-lg" href="register.html"><i data-lucide="user-plus" class="icon" style="width:1.25rem;height:1.25rem"></i>Создать профиль</a>
+              <a class="btn btn-ghost btn-lg" href="login.html"><i data-lucide="log-in" class="icon" style="width:1.25rem;height:1.25rem"></i>Войти</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand-block">
+          <div class="footer-brand">
+            <span>FreelanceRPG</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 FreelanceRPG. Все права защищены.</p>
+        <div class="links">
+          <a href="javascript:void(0)">Условия</a>
+          <a href="javascript:void(0)">Приватность</a>
+          <a href="javascript:void(0)">Контакты</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/pixel-icons.js?v=2"></script>
+<script src="app.js?v=19"></script>
+</body>
+</html>

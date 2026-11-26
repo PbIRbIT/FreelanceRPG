@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Профиль — FreelanceRPG</title>
+<meta name="description" content="Личный профиль FreelanceRPG: уровень, опыт, навыки, достижения, отзывы и переключение роли заказчик/исполнитель." />
+<link rel="stylesheet" href="assets/fonts.css?v=3" />
+<script src="assets/lucide.min.js?v=1"></script>
+<link rel="stylesheet" href="styles.css?v=27" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+    <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span>FreelanceRPG</span>
+      </a>
+
+      <nav class="nav">
+        <div class="nav-dropdown">
+          <button class="nav-btn nav-trigger" aria-expanded="false" aria-label="Категории">
+            Категории <i data-lucide="chevron-down" class="icon" style="width:1rem;height:1rem"></i>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+            <a class="nav-dropdown-item" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+            <a class="nav-dropdown-item" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+          </div>
+        </div>
+        <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      </nav>
+
+      <div class="header-right">
+        <a class="badge lvl-badge md" href="profile.html" id="userLevelBadge" title="Мой профиль" aria-label="Мой профиль">23</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Сменить тему">
+          <i data-lucide="sun" class="icon" id="themeIcon"></i>
+        </button>
+        <button class="btn btn-primary btn-sm" id="newProjectBtn">Разместить заказ</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Меню">
+          <i data-lucide="menu" class="icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+      <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+      <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+      <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      <button class="btn btn-primary" id="newProjectBtnMobile" style="margin-top:.5rem">Разместить заказ</button>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="container">
+      <div id="profilePage">
+
+        <!-- Шапка профиля -->
+        <section class="card profile-hero">
+          <div class="profile-cover"></div>
+          <div class="profile-hero-body">
+            <div class="profile-top-row">
+              <div class="profile-avatar-wrap">
+                <div class="avatar xl grad-5" id="profileAvatar">АП</div>
+                <span class="online-dot" title="Онлайн"></span>
+              </div>
+              <div class="profile-identity">
+                <div class="profile-name-row">
+                  <h1 id="profileName">Артур Поляков</h1>
+                  <span class="badge lvl-badge md solid" id="profileLevel">23</span>
+                  <span class="badge role-badge hidden" id="profileRoleBadge">Заказчик</span>
+                </div>
+                <div class="profile-handle" id="profileHandle">@you · Frontend-разработчик</div>
+              </div>
+              <div class="profile-actions">
+                <div class="role-switch" id="profileRoleSwitch" role="group" aria-label="Режим аккаунта">
+                  <button type="button" class="role-switch-btn" data-role="specialist" aria-pressed="false">
+                    <i data-lucide="monitor" class="icon"></i>Исполнитель
+                  </button>
+                  <button type="button" class="role-switch-btn" data-role="client" aria-pressed="false">
+                    <i data-lucide="briefcase" class="icon"></i>Заказчик
+                  </button>
+                </div>
+                <button class="btn btn-ghost" id="shareProfileBtn"><i data-lucide="share-2" class="icon" style="width:1rem;height:1rem"></i>Поделиться</button>
+              </div>
+            </div>
+            <div class="profile-meta">
+              <span><i data-lucide="map-pin" class="icon"></i><span id="profileLocation">Москва</span></span>
+              <span><i data-lucide="calendar" class="icon"></i><span id="profileJoined">На платформе с 18 марта 2024 г.</span></span>
+              <span id="profileResponseItem"><i data-lucide="clock" class="icon"></i><span id="profileResponse">Отвечает за ~2 часа</span></span>
+              <span><i data-lucide="check-circle-2" class="icon"></i><span id="profileOnTime">24 из 27 заказов в срок</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ключевые показатели -->
+        <div class="stats-4 profile-stats" id="profileStats"></div>
+
+        <div class="profile-layout">
+          <div class="profile-main">
+
+            <!-- Уровень и опыт -->
+            <section class="card panel" id="profileXpPanel">
+              <div class="panel-head">
+                <h2>Уровень и опыт</h2>
+                <span id="profileNextLevel"></span>
+              </div>
+              <div class="xp-line">
+                <span class="badge lvl-badge md solid" id="profileLevelInline">23</span>
+                <span class="xp-caption">Текущий уровень</span>
+                <span class="mono" id="profileXpText"></span>
+              </div>
+              <div class="progress-track xp-track" id="profileXpTrack"><div class="progress-fill" id="profileXpFill"></div></div>
+              <p class="xp-hint">Выполняйте заказы и получайте отзывы, чтобы расти быстрее.</p>
+            </section>
+
+            <!-- Навыки и уровни -->
+            <section class="card panel" id="profileSkillsPanel">
+              <div class="panel-head">
+                <h2>Навыки и уровни</h2>
+                <div class="skills-nav">
+                  <button class="icon-btn" type="button" id="skillsPrev" aria-label="Предыдущие навыки"><i data-lucide="chevron-left" class="icon"></i></button>
+                  <span class="skills-page-label" id="skillsPageLabel">1 / 1</span>
+                  <button class="icon-btn" type="button" id="skillsNext" aria-label="Следующие навыки"><i data-lucide="chevron-right" class="icon"></i></button>
+                </div>
+                <span id="profileSkillsCount"></span>
+              </div>
+              <div class="skill-level-list" id="profileSkills"></div>
+            </section>
+
+            <!-- Мои заказы (заказчик) -->
+            <section class="card panel hidden" id="profileClientOrdersPanel">
+              <div class="panel-head">
+                <h2>Мои заказы</h2>
+                <span id="profileOrdersCount"></span>
+              </div>
+              <div class="app-list" id="profileOrders"></div>
+            </section>
+
+            <!-- О себе -->
+            <section class="card panel">
+              <div class="panel-head">
+                <h2>О себе</h2>
+              </div>
+              <p class="panel-text" id="profileBioFull"></p>
+            </section>
+
+            <!-- Достижения -->
+            <section class="card panel" id="profileAchievementsPanel">
+              <div class="panel-head">
+                <h2>Достижения</h2>
+                <span id="profileAchievementsCount"></span>
+              </div>
+              <div class="ach-mini-grid" id="profileAchievements"></div>
+            </section>
+
+            <!-- Отзывы -->
+            <section class="card panel" id="profileReviewsPanel">
+              <div class="panel-head">
+                <h2>Отзывы</h2>
+                <span id="profileReviewsCount"></span>
+              </div>
+              <div class="review-list" id="profileReviews"></div>
+            </section>
+
+          </div>
+
+          <aside class="profile-side">
+
+            <!-- Действия -->
+            <section class="card panel">
+              <div class="panel-head">
+                <h2>Действия</h2>
+              </div>
+              <div class="quick-links" id="profileActions">
+                <a href="projects.html"><i data-lucide="file-text" class="icon"></i>Просмотреть каталог заказов</a>
+                <a href="applications.html"><i data-lucide="send" class="icon"></i>Мои отклики</a>
+                <a href="services.html"><i data-lucide="briefcase" class="icon"></i>Мои услуги</a>
+              </div>
+            </section>
+
+          </aside>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand-block">
+          <div class="footer-brand">
+            <span>FreelanceRPG</span>
+          </div>
+        </div>
+        <form class="footer-login hidden" id="footerLoginForm" novalidate>
+          <h4>Вход в аккаунт</h4>
+          <div class="footer-login-fields">
+            <label class="footer-login-field">
+              <span>Почта</span>
+              <input type="email" name="email" id="footerLoginEmail" autocomplete="email" placeholder="you@example.com" required />
+            </label>
+            <label class="footer-login-field">
+              <span>Пароль</span>
+              <input type="password" name="password" id="footerLoginPassword" autocomplete="current-password" placeholder="••••••••" required />
+            </label>
+          </div>
+          <p class="footer-login-error hidden" id="footerLoginError" role="alert"></p>
+          <div class="footer-login-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Войти</button>
+            <a class="footer-login-link" href="register.html">Регистрация</a>
+          </div>
+        </form>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 FreelanceRPG. Все права защищены.</p>
+        <div class="links">
+          <a href="javascript:void(0)">Условия</a>
+          <a href="javascript:void(0)">Приватность</a>
+          <a href="javascript:void(0)">Контакты</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/pixel-icons.js?v=2"></script>
+<script src="app.js?v=19"></script>
+</body>
+</html>
+
+
+

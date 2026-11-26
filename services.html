@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Мои услуги — FreelanceRPG</title>
+<meta name="description" content="Услуги FreelanceRPG: цены, сроки выполнения и описание предложений специалистов." />
+<link rel="stylesheet" href="assets/fonts.css?v=3" />
+<script src="assets/lucide.min.js?v=1"></script>
+<link rel="stylesheet" href="styles.css?v=27" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+    <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span>FreelanceRPG</span>
+      </a>
+
+      <nav class="nav">
+        <div class="nav-dropdown">
+          <button class="nav-btn nav-trigger" aria-expanded="false" aria-label="Категории">
+            Категории <i data-lucide="chevron-down" class="icon" style="width:1rem;height:1rem"></i>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a class="nav-dropdown-item" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+            <a class="nav-dropdown-item" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+            <a class="nav-dropdown-item" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+          </div>
+        </div>
+        <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      </nav>
+
+      <div class="header-right">
+        <a class="badge lvl-badge md" href="profile.html" id="userLevelBadge" title="Мой профиль" aria-label="Мой профиль">23</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Сменить тему">
+          <i data-lucide="sun" class="icon" id="themeIcon"></i>
+        </button>
+        <button class="btn btn-primary btn-sm" id="newProjectBtn">Разместить заказ</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Меню">
+          <i data-lucide="menu" class="icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+      <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+      <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+      <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      <button class="btn btn-primary" id="newProjectBtnMobile" style="margin-top:.5rem">Разместить заказ</button>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="container">
+      <div id="servicesPage">
+        <div class="page-head page-head-row">
+          <div>
+            <h1>Мои услуги</h1>
+            <p>Услуги, которые вы предлагаете заказчикам. Цена и срок видны в карточке.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="addServiceBtn"><i data-lucide="plus" class="icon"></i>Добавить услугу</button>
+        </div>
+
+        <div class="list-head">
+          <h2>Каталог услуг</h2>
+          <span id="servicesCount"></span>
+        </div>
+
+        <div class="filter-bar" id="serviceFilterBar">
+          <div class="filter-group">
+            <label>Поиск</label>
+            <div class="search-box">
+              <input type="text" id="serviceSearchFilter" placeholder="Поиск по названию и описанию" />
+              <label class="checkbox-label"><input type="checkbox" id="serviceExactFilter" /> Полное совпадение</label>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Теги</label>
+            <select id="serviceTagFilter"><option value="">Все теги</option></select>
+          </div>
+          <div class="filter-group">
+            <label>Специализация</label>
+            <select id="serviceSpecFilter"><option value="">Все специализации</option></select>
+          </div>
+          <div class="filter-group">
+            <label>Цена</label>
+            <select id="servicePriceFilter">
+              <option value="">Любая цена</option>
+              <option value="0-30000">до 30K ₽</option>
+              <option value="30000-100000">30K–100K ₽</option>
+              <option value="100000-300000">100K–300K ₽</option>
+              <option value="300000+">от 300K ₽</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Дата</label>
+            <select id="serviceDateFilter">
+              <option value="">Любая</option>
+              <option value="30">За месяц</option>
+              <option value="90">За 3 месяца</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Сортировка</label>
+            <select id="serviceSortFilter">
+              <option value="new">Сначала новые</option>
+              <option value="price-asc">Цена: по возрастанию</option>
+              <option value="price-desc">Цена: по убыванию</option>
+            </select>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="resetServiceFilters" title="Сбросить фильтры">Сбросить</button>
+        </div>
+
+        <div id="servicesList"></div>
+
+        <section class="card panel skills-editor-panel">
+          <div class="panel-head">
+            <h2>Навыки и уровни</h2>
+            <span id="skillEditorCount"></span>
+          </div>
+          <p class="panel-text">Отметьте навыки и укажите уровень каждого — они отобразятся в профиле отдельными тегами.</p>
+          <div class="skill-editor" id="skillEditor"></div>
+          <div class="panel-actions">
+            <button class="btn btn-primary" type="button" id="saveSkillsBtn"><i data-lucide="save" class="icon"></i>Сохранить навыки</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand-block">
+          <div class="footer-brand">
+            <span>FreelanceRPG</span>
+          </div>
+        </div>
+        <form class="footer-login hidden" id="footerLoginForm" novalidate>
+          <h4>Вход в аккаунт</h4>
+          <div class="footer-login-fields">
+            <label class="footer-login-field">
+              <span>Почта</span>
+              <input type="email" name="email" id="footerLoginEmail" autocomplete="email" placeholder="you@example.com" required />
+            </label>
+            <label class="footer-login-field">
+              <span>Пароль</span>
+              <input type="password" name="password" id="footerLoginPassword" autocomplete="current-password" placeholder="••••••••" required />
+            </label>
+          </div>
+          <p class="footer-login-error hidden" id="footerLoginError" role="alert"></p>
+          <div class="footer-login-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Войти</button>
+            <a class="footer-login-link" href="register.html">Регистрация</a>
+          </div>
+        </form>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 FreelanceRPG. Все права защищены.</p>
+        <div class="links">
+          <a href="javascript:void(0)">Условия</a>
+          <a href="javascript:void(0)">Приватность</a>
+          <a href="javascript:void(0)">Контакты</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/pixel-icons.js?v=2"></script>
+<script src="app.js?v=19"></script>
+</body>
+</html>
+
+
+
