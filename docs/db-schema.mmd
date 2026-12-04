@@ -1,0 +1,123 @@
+erDiagram
+    users ||--o{ sessions : "сессии"
+    users ||--o{ user_skills : "направления"
+    skills ||--o{ user_skills : ""
+    users ||--o{ user_achievements : "ачивки"
+    achievements ||--o{ user_achievements : ""
+    users ||--o{ projects : "автор заказа"
+    projects ||--o{ applications : "отклики"
+    users ||--o{ applications : "откликнулся"
+    projects ||--o{ project_tags : "теги"
+    users ||--o{ services : "услуги"
+    users ||--o{ reviews : "отзывы"
+    users ||--o{ messages : "от кого"
+    users ||--o{ messages : "кому"
+
+    users {
+        INTEGER id PK
+        TEXT name
+        TEXT email
+        TEXT password_hash
+        TEXT handle
+        TEXT role "specialist | client"
+        TEXT specialization
+        INTEGER level
+        INTEGER xp
+        REAL rating
+        INTEGER completed_projects
+        INTEGER earnings
+        INTEGER listed
+    }
+
+    user_skills {
+        INTEGER user_id PK, FK
+        TEXT skill_id PK, FK
+        INTEGER level "1-10"
+    }
+
+    skills {
+        TEXT id PK
+        TEXT name "геймдев-направление"
+        INTEGER sort
+    }
+
+    projects {
+        INTEGER id PK
+        TEXT title
+        TEXT category "имя категории"
+        INTEGER budget
+        INTEGER difficulty
+        INTEGER required_level
+        TEXT status "open | closed | completed"
+        INTEGER author_id FK
+    }
+
+    project_tags {
+        INTEGER project_id PK, FK
+        TEXT tag PK
+    }
+
+    applications {
+        INTEGER id PK
+        INTEGER project_id FK
+        INTEGER user_id FK
+        TEXT message
+    }
+
+    services {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT title
+        INTEGER price
+        INTEGER delivery_days
+    }
+
+    messages {
+        INTEGER id PK
+        INTEGER from_user_id FK
+        INTEGER to_user_id FK
+        TEXT text
+        INTEGER is_read
+    }
+
+    reviews {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT author
+        INTEGER rating
+    }
+
+    achievements {
+        TEXT id PK
+        TEXT name
+        TEXT description
+    }
+
+    user_achievements {
+        INTEGER user_id PK, FK
+        TEXT achievement_id PK, FK
+        TEXT unlocked_at
+    }
+
+    categories {
+        TEXT id PK
+        TEXT name
+        TEXT icon
+        INTEGER projects_count
+    }
+
+    sessions {
+        TEXT token PK
+        INTEGER user_id FK
+        TEXT expires_at
+    }
+
+    settings {
+        TEXT key PK
+        TEXT value
+    }
+
+    subscriptions {
+        TEXT email PK
+        TEXT created_at
+    }

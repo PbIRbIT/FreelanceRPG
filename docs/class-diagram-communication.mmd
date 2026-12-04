@@ -1,0 +1,53 @@
+%% Диаграмма классов №2 — услуги и коммуникации FreelanceRPG (ЛР №3, п. 2.2)
+%% Услуги специалистов, отзывы, личные сообщения.
+classDiagram
+    direction TB
+
+    class User {
+        +int id
+        +String name
+        +String handle
+        +int level
+        +float rating
+    }
+
+    class Specialist {
+        +createService(data) Service
+        +deleteService(id) void
+    }
+
+    class Service {
+        +int id
+        +String title
+        +String description
+        +int price
+        +int deliveryDays
+        +Date createdAt
+    }
+
+    class Review {
+        +int id
+        +String author
+        +String project
+        +int rating
+        +Date date
+        +String text
+    }
+
+    class Message {
+        +int id
+        +String text
+        +Date createdAt
+        +bool isRead
+        +markRead() void
+    }
+
+    User <|-- Specialist
+
+    User "1" --> "0..*" Service : предлагает
+    User "1" --> "0..*" Review : получает
+    User "1" --> "0..*" Message : получает
+    User "1" --> "0..*" Message : отправляет
+
+    note for Message "Пара from_user_id -> to_user_id; привязки к заказу в БД нет."
+    note for Review "author и project хранятся текстом, без FK на users/projects."

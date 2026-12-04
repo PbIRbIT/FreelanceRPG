@@ -1,0 +1,76 @@
+%% Диаграмма классов — прикладной/серверный слой FreelanceRPG (ЛР №3)
+%% Показывает архитектуру ПО: HTTP-сервер, маршрутизация, сервисы, доступ к данным.
+classDiagram
+    direction TB
+
+    class HttpServer {
+        -int port
+        +start() void
+        +handleRequest(req, res) void
+        -serveStatic(req, res, path) void
+        -sendJson(res, code, payload) void
+        -readBody(req) JSON
+    }
+
+    class ApiRouter {
+        +handleApi(req, res, pathname) void
+        -requireUser(req) int
+    }
+
+    class AuthService {
+        +login(email, password) Session
+        +logout(token) void
+        +register(data) User
+        +getCurrentUser(token) User
+    }
+
+    class FreelanceService {
+        +getBootstrap(userId) BootstrapDTO
+        +getProjectById(id) Project
+        +getProjectApplications(projectId) Application[]
+        +createProject(userId, data) Project
+        +applyToProject(userId, projectId) Application
+        +createService(userId, data) Service[]
+        +deleteService(userId, serviceId) Service[]
+        +createMessage(fromId, toId, text) Message
+        +getMessages(userId, otherUserId, limit) Message[]
+        +markMessagesRead(userId, otherUserId) void
+        +createReview(userId, data) Review
+        +updateProjectStatus(projectId, status, userId) Project
+        +changePassword(userId, oldPwd, newPwd) void
+        +updateUser(userId, data) User
+        +setUserRole(userId, role) User
+    }
+
+    class SessionStore {
+        +create(userId) Session
+        +find(token) Session
+        +revoke(token) void
+        +purgeExpired() void
+    }
+
+    class PasswordHasher {
+        +hash(password) String
+        +verify(password, hash) bool
+    }
+
+    class Database {
+        +exec(sql) void
+        +prepare(sql) Statement
+        +transaction(fn) void
+        +seed() void
+    }
+
+    class StaticFiles {
+        +serve(path) File
+        +etag(stat) String
+    }
+
+    HttpServer --> ApiRouter : маршрутизирует
+    HttpServer --> StaticFiles : отдаёт файлы
+    ApiRouter --> AuthService : аутентификация
+    ApiRouter --> FreelanceService : бизнес-логика
+    AuthService --> SessionStore
+    AuthService --> PasswordHasher
+    FreelanceService --> Database
+    SessionStore --> Database

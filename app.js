@@ -6,73 +6,105 @@
 
 /* ---------- Мок-данные (демо-режим / fallback) ---------- */
 let skills = [
-  {id:'sk1',name:'React'},{id:'sk2',name:'TypeScript'},{id:'sk3',name:'Next.js'},
-  {id:'sk4',name:'Node.js'},{id:'sk5',name:'PostgreSQL'},{id:'sk6',name:'Figma'},
-  {id:'sk7',name:'TailwindCSS'},{id:'sk8',name:'Python'},{id:'sk9',name:'Rust'},
-  {id:'sk10',name:'WebAssembly'},{id:'sk11',name:'Docker'},{id:'sk12',name:'GraphQL'},
-  {id:'sk13',name:'Motion Design'},{id:'sk14',name:'Бренд-стратегия'},
-  {id:'sk15',name:'ML / PyTorch'},{id:'sk16',name:'Go'},
-  {id:'sk17',name:'HTML'},{id:'sk18',name:'CSS'},{id:'sk19',name:'JavaScript'},{id:'sk20',name:'C++'},
+  {id:'gd1',name:'Программирование'},{id:'gd2',name:'Геймдизайн'},
+  {id:'gd3',name:'2D-арт и UI'},{id:'gd4',name:'3D и анимация'},
+  {id:'gd5',name:'Звук и музыка'},{id:'gd6',name:'Нарратив и локализация'},
+  {id:'gd7',name:'QA и плейтесты'},{id:'gd8',name:'Продюсирование'}
 ];
 
+/* Направление с уровнем — для мок-данных */
+function dir(id, level){
+  const base = skills.find(s=>s.id === id) || { id, name:id };
+  return Object.assign({}, base, { level });
+}
+
 const specIconMap = {
+  'Unity-разработчик':'gamepad-2','UI-дизайнер':'palette',
+  'Сетевой программист':'network','QA-инженер':'bug',
+  'Нарративный дизайнер':'pen-line','Геймдизайнер':'puzzle',
+  '3D-художник':'box','Звукорежиссёр':'music','Продюсер':'clipboard-list',
+  // старые значения — для профилей, ещё не переведённых на геймдев-роли
   'Fullstack-разработчик':'code-2','Frontend-разработчик':'monitor',
-  'Backend-разработчик':'database','Дизайнер':'palette','QA-инженер':'bug',
+  'Backend-разработчик':'database','Дизайнер':'palette',
   'Копирайтер':'pen-line','Data Scientist':'bar-chart-3','Mobile-разработчик':'smartphone',
   'Системный аналитик':'workflow','DevOps-инженер':'server'
 };
 
 let specialists = [
-  {id:'s1',name:'Эльдар Воронин',handle:'@codeblade',specialization:'Fullstack-разработчик',level:78,xp:18450,xpToNextLevel:25000,rank:1,rating:4.97,reviewsCount:203,completedProjects:213,earnings:842000,avatarInitials:'ЭВ',grad:'grad-1',skills:[skills[0],skills[1],skills[2],skills[6],skills[9]],isOnline:true,bio:'Fullstack-разработчик с 9-летним опытом. Люблю SSR и не боюсь легаси.'},
-  {id:'s2',name:'Мира Звездина',handle:'@miravex',specialization:'Дизайнер',level:64,xp:9200,xpToNextLevel:16000,rank:2,rating:4.92,reviewsCount:158,completedProjects:168,earnings:615000,avatarInitials:'МЗ',grad:'grad-2',skills:[skills[5],skills[6],skills[12],skills[13]],isOnline:true,bio:'Превращаю хаос требований в чистые интерфейсы. Дизайн-системы — моя стихия.'},
-  {id:'s3',name:'Григорий Камов',handle:'@grimforge',specialization:'Backend-разработчик',level:71,xp:14200,xpToNextLevel:20000,rank:3,rating:4.89,reviewsCount:187,completedProjects:197,earnings:728000,avatarInitials:'ГК',grad:'grad-3',skills:[skills[3],skills[4],skills[10],skills[15]],isOnline:false,bio:'Высоконагруженные бэкенды. PostgreSQL — мой основной инструмент.'},
-  {id:'s4',name:'Лиэн Тенина',handle:'@liennight',specialization:'QA-инженер',level:55,xp:7100,xpToNextLevel:12500,rank:4,rating:4.95,reviewsCount:134,completedProjects:142,earnings:489000,avatarInitials:'ЛТ',grad:'grad-4',skills:[skills[1],skills[2],skills[7]],isOnline:true,bio:'E2E-тесты, автотесты, нагрузочное тестирование. Охочусь на баги системно.'},
-  {id:'s5',name:'Олег Песков',handle:'@orikbard',specialization:'Копирайтер',level:49,xp:5600,xpToNextLevel:10000,rank:5,rating:4.88,reviewsCount:112,completedProjects:118,earnings:396000,avatarInitials:'ОП',grad:'grad-5',skills:[skills[13],skills[6]],isOnline:false,bio:'Превращаю фичи в истории, а истории — в продажи. Контент-стратегия и копирайтинг.'},
-  {id:'s6',name:'Селена Алимова',handle:'@selenaml',specialization:'Data Scientist',level:60,xp:8800,xpToNextLevel:15000,rank:6,rating:4.91,reviewsCount:124,completedProjects:131,earnings:552000,avatarInitials:'СА',grad:'grad-6',skills:[skills[7],skills[14],skills[1]],isOnline:true,bio:'Дистиллирую смысл из данных. ML-модели, рекомендательные системы, аналитика.'},
+  {id:'s1',name:'Эльдар Воронин',handle:'@codeblade',specialization:'Unity-разработчик',level:78,xp:18450,xpToNextLevel:25000,rank:1,rating:4.97,reviewsCount:203,completedProjects:213,earnings:842000,avatarInitials:'ЭВ',grad:'grad-1',skills:[dir('gd1',8),dir('gd2',5),dir('gd7',4)],isOnline:true,bio:'Unity-разработчик с 9-летним опытом. Собираю вертикальные срезы и оптимизирую сборки.'},
+  {id:'s2',name:'Мира Звездина',handle:'@miravex',specialization:'UI-дизайнер',level:64,xp:9200,xpToNextLevel:16000,rank:2,rating:4.92,reviewsCount:158,completedProjects:168,earnings:615000,avatarInitials:'МЗ',grad:'grad-2',skills:[dir('gd3',7),dir('gd4',6),dir('gd2',4)],isOnline:true,bio:'UI-дизайнер игровых интерфейсов. Делаю читаемый HUD и удобные меню.'},
+  {id:'s3',name:'Григорий Камов',handle:'@grimforge',specialization:'Сетевой программист',level:71,xp:14200,xpToNextLevel:20000,rank:3,rating:4.89,reviewsCount:187,completedProjects:197,earnings:728000,avatarInitials:'ГК',grad:'grad-3',skills:[dir('gd1',8),dir('gd7',5),dir('gd8',3)],isOnline:false,bio:'Мультиплеер и серверная логика: синхронизация, матчмейкинг, оптимизация.'},
+  {id:'s4',name:'Лиэн Тенина',handle:'@liennight',specialization:'QA-инженер',level:55,xp:7100,xpToNextLevel:12500,rank:4,rating:4.95,reviewsCount:134,completedProjects:142,earnings:489000,avatarInitials:'ЛТ',grad:'grad-4',skills:[dir('gd7',7),dir('gd1',4),dir('gd2',4)],isOnline:true,bio:'Плейтесты, баг-репорты и регрессия. Проверяю игры до релиза.'},
+  {id:'s5',name:'Олег Песков',handle:'@orikbard',specialization:'Нарративный дизайнер',level:49,xp:5600,xpToNextLevel:10000,rank:5,rating:4.88,reviewsCount:112,completedProjects:118,earnings:396000,avatarInitials:'ОП',grad:'grad-5',skills:[dir('gd6',7),dir('gd2',4)],isOnline:false,bio:'Пишу лор, сценарии и диалоги. Помогаю миру игры звучать цельно.'},
+  {id:'s6',name:'Селена Алимова',handle:'@selenaml',specialization:'Геймдизайнер',level:60,xp:8800,xpToNextLevel:15000,rank:6,rating:4.91,reviewsCount:124,completedProjects:131,earnings:552000,avatarInitials:'СА',grad:'grad-6',skills:[dir('gd1',6),dir('gd2',6),dir('gd8',4)],isOnline:true,bio:'Баланс, экономика и прогрессия. Считаю метрики и собираю понятные правила.'},
 ];
 
 let currentUser = {
-  id:'me', name:'Артём Кулешов', handle:'@you', specialization:'Frontend-разработчик',
+  id:'me', name:'Артём Кулешов', handle:'@you', specialization:'Unity-разработчик',
   level:23, xp:4200, xpToNextLevel:8000, rank:142, rating:4.8, reviewsCount:21,
-  completedProjects:27, completedOnTime:24, earnings:86000, avatarInitials:'АК',
+  completedProjects:27, completedOnTime:24, earnings:86000, balance:17200, avatarInitials:'АК',
   grad:'grad-5', isOnline:true, city:'Москва', joinedAt:'2024-03-18', responseTime:'2 часа',
   skills:[
-    Object.assign({}, skills[16], {level:16}),
-    Object.assign({}, skills[17], {level:15}),
-    Object.assign({}, skills[18], {level:13}),
-    Object.assign({}, skills[19], {level:10})
+    dir('gd1', 6),
+    dir('gd2', 4),
+    dir('gd3', 3),
+    dir('gd7', 2)
   ],
-  bio:'Молодой специалист, начинаю свой путь на платформе. Берусь за заказы средней сложности.',
+  bio:'Молодой специалист, начинаю свой путь в геймдеве. Берусь за задачи средней сложности.',
   unlockedAchievements:['a1','a2']
 };
 
 let reviews = [
-  {id:'r1',author:'ООО «Серебряный Рог»',project:'Рефакторинг ядра авторизации',rating:5,date:'2025-01-18',text:'Всё сделал в срок, код чистый и понятный. Отдельное спасибо за документацию — вводить в курс дела почти не пришлось.'},
-  {id:'r2',author:'ИП Бзик',project:'Лендинг для нового продукта',rating:5,date:'2025-01-09',text:'Быстро включился в задачу и предложил несколько решений по анимациям. После правок конверсия заметно выросла.'},
-  {id:'r3',author:'Таверна «Деплой»',project:'Серия статей для блога',rating:4,date:'2024-12-21',text:'Хороший текст и соблюдение дедлайна. Местами пришлось править под наш тон, но в целом отличная работа.'}
+  {id:'r1',author:'ООО «Серебряный Рог»',project:'Вертикальный срез игры на Unity',rating:5,date:'2025-01-18',text:'Всё сделал в срок, код чистый и понятный. Отдельное спасибо за документацию — вводить в курс дела почти не пришлось.'},
+  {id:'r2',author:'ИП Бзик',project:'Настройка боевой системы',rating:5,date:'2025-01-09',text:'Быстро включился в задачу и предложил несколько решений по анимациям. После правок бои стали заметно отзывчивее.'},
+  {id:'r3',author:'Таверна «Деплой»',project:'Лор и диалоги для RPG',rating:4,date:'2024-12-21',text:'Хороший текст и соблюдение дедлайна. Местами пришлось править под наш тон, но в целом отличная работа.'}
 ];
 
+let chats = [];
+let projectChats = [];
+
 let projects = [
-  {id:'p1',title:'Восстановить работу легаси-портала на PHP',description:'Портал падает каждые 3 часа. Нужно переписать ядро авторизации и перенести на современный стек, не сломав продакшен.',clientName:'ООО «Серебряный Рог»',category:'Backend', budget:280000,difficulty:5,applicantsCount:14,deadlineDays:45,tags:['PHP','Рефакторинг','PostgreSQL','DevOps'],postedAt:'2025-01-12T09:00:00Z',requiredLevel:40},
-  {id:'p2',title:'Доработать лендинг — страдает конверсия',description:'Лендинг для нового продукта. Дизайн есть, но конверсия 1.2%. Нужно оживить анимациями, ускорить и добавить социальные доказательства.',clientName:'ИП Бзик',category:'Frontend', budget:65000,difficulty:3,applicantsCount:8,deadlineDays:12,tags:['React','Framer Motion','Landing'],postedAt:'2025-01-18T14:30:00Z',requiredLevel:15},
-  {id:'p3',title:'Разработать фирменный стиль для нового бренда',description:'Открыли новую компанию. Нужен логотип, фирменные цвета и набор иконок для соцсетей. Современный минималистичный стиль.',clientName:'Тихая Прибыль',category:'Дизайн', budget:38000,difficulty:2,applicantsCount:21,deadlineDays:7,tags:['Брендинг','Логотип','Иллюстрация'],postedAt:'2025-01-20T08:15:00Z',requiredLevel:5},
-  {id:'p4',title:'Подготовить инфраструктуру к пиковому трафику',description:'Подготовить инфраструктуру к распродаже: автоскейлинг, WAF, мониторинг. Ожидаем х3 трафика.',clientName:'Маркетплейс «Все Товары»',category:'DevOps', budget:145000,difficulty:4,applicantsCount:6,deadlineDays:21,tags:['AWS','Kubernetes','Terraform','Мониторинг'],postedAt:'2025-01-15T11:00:00Z',requiredLevel:30},
-  {id:'p5',title:'Провести UX-исследование пользователей',description:'Провести 12 глубинных интервью с нашими клиентами. Собрать инсайты и карту пути. Отчёт + презентация.',clientName:'FreelanceRPG Research',category:'Исследования', budget:72000,difficulty:3,applicantsCount:5,deadlineDays:18,tags:['UX-исследования','Интервью','Аналитика'],postedAt:'2025-01-19T16:45:00Z',requiredLevel:20},
-  {id:'p6',title:'Разработать мобильное приложение-компаньон',description:'iOS + Android приложение для отслеживания заказов в пути. Push-уведомления, оффлайн-режим, тёмная тема.',clientName:'Странствующие Торговцы',category:'Mobile', budget:210000,difficulty:4,applicantsCount:11,deadlineDays:60,tags:['React Native','iOS','Android','Push'],postedAt:'2025-01-10T10:20:00Z',requiredLevel:35},
-  {id:'p7',title:'Написать серию статей для блога',description:'Нужен лонгрид-сторителлинг для блога и серия постов. Тон — дерзкий, с юмором. Аудитория — разработчики.',clientName:'Таверна «Деплой»',category:'Контент', budget:24000,difficulty:2,applicantsCount:17,deadlineDays:10,tags:['Копирайтинг','SMM','Технический блог'],postedAt:'2025-01-21T09:30:00Z',requiredLevel:5},
-  {id:'p8',title:'Построить модель предсказания оттока клиентов',description:'Построить модель предсказания оттока на основе активности. Данные за 2 года. Деплой в продакшен.',clientName:'FreelanceRPG Research',category:'Data Science', budget:195000,difficulty:5,applicantsCount:4,deadlineDays:35,tags:['Python','PyTorch','MLOps','Аналитика'],postedAt:'2025-01-14T13:10:00Z',requiredLevel:45},
+  {id:'p1',title:'Собрать вертикальный срез игры на Unity',description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',clientName:'ООО «Серебряный Рог»',category:'Программирование', budget:280000,difficulty:5,applicantsCount:14,deadlineDays:45,tags:['Unity','C#','Прототип','Оптимизация'],postedAt:'2025-01-12T09:00:00Z',requiredLevel:40},
+  {id:'p2',title:'Доработать боевую систему — страдает баланс',description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',clientName:'ИП Бзик',category:'Геймдизайн', budget:65000,difficulty:3,applicantsCount:8,deadlineDays:12,tags:['Механики','Баланс','Анимация'],postedAt:'2025-01-18T14:30:00Z',requiredLevel:15},
+  {id:'p3',title:'Разработать визуальный стиль для инди-игры',description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',clientName:'Тихая Прибыль',category:'2D-арт и UI', budget:38000,difficulty:2,applicantsCount:21,deadlineDays:7,tags:['Концепт-арт','Иконки','Спрайты'],postedAt:'2025-01-20T08:15:00Z',requiredLevel:5},
+  {id:'p4',title:'Настроить выделенные серверы для мультиплеера',description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',clientName:'Маркетплейс «Все Товары»',category:'Программирование', budget:145000,difficulty:4,applicantsCount:6,deadlineDays:21,tags:['Мультиплеер','Оптимизация','C++'],postedAt:'2025-01-15T11:00:00Z',requiredLevel:30},
+  {id:'p5',title:'Провести плейтест и собрать обратную связь',description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',clientName:'FreelanceRPG Research',category:'QA и плейтесты', budget:72000,difficulty:3,applicantsCount:5,deadlineDays:18,tags:['Плейтест','Механики','Баланс'],postedAt:'2025-01-19T16:45:00Z',requiredLevel:20},
+  {id:'p6',title:'Портировать игру на мобильные устройства',description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',clientName:'Странствующие Торговцы',category:'Программирование', budget:210000,difficulty:4,applicantsCount:11,deadlineDays:60,tags:['Unity','Мультиплеер','Оптимизация'],postedAt:'2025-01-10T10:20:00Z',requiredLevel:35},
+  {id:'p7',title:'Написать лор и диалоги для RPG',description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',clientName:'Таверна «Деплой»',category:'Нарратив и локализация', budget:24000,difficulty:2,applicantsCount:17,deadlineDays:10,tags:['Сценарий','Лор','Диалоги'],postedAt:'2025-01-21T09:30:00Z',requiredLevel:5},
+  {id:'p8',title:'Собрать систему экономики и прогрессии',description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',clientName:'FreelanceRPG Research',category:'Геймдизайн', budget:195000,difficulty:5,applicantsCount:4,deadlineDays:35,tags:['Экономика','Баланс','Планирование'],postedAt:'2025-01-14T13:10:00Z',requiredLevel:45},
+];
+
+/* Заказы — мини-поручения для одного исполнителя */
+let orders = [
+  {id:'o1',title:'Настроить импорт ассетов в Unity',description:'Нужно навести порядок в папках проекта и настроить автоматический импорт спрайтов с нужными настройками.',clientName:'Студия «Тихий Лес»',category:'Программирование',budget:6000,deadlineDays:3,tags:['Unity','Оптимизация'],postedAt:'2025-01-21T12:00:00Z',status:'open',authorId:'s1',assigneeId:null,assigneeName:'',isMine:false,isAssignee:false},
+  {id:'o2',title:'Нарисовать 6 иконок способностей',description:'Комплект квадратных иконок в едином стиле: огонь, лёд, лечение, щит, рывок и ярость. PNG 256×256.',clientName:'ИП Вереск',category:'2D-арт и UI',budget:9000,deadlineDays:5,tags:['Иконки','UI/UX'],postedAt:'2025-01-20T09:30:00Z',status:'open',authorId:'s2',assigneeId:null,assigneeName:'',isMine:false,isAssignee:false},
+  {id:'o3',title:'Вычитать и причесать диалоги NPC',description:'Есть черновой текст на 40 реплик — нужна вычитка, единый тон и разметка для движка.',clientName:'Таверна «Деплой»',category:'Нарратив и локализация',budget:4500,deadlineDays:4,tags:['Диалоги','Лор'],postedAt:'2025-01-19T16:10:00Z',status:'taken',authorId:'s3',assigneeId:'s4',assigneeName:'Лиэн Тенина',isMine:false,isAssignee:false},
+  {id:'o4',title:'Собрать короткий трек для босса',description:'Нужен зацикленный боевой трек на 60–90 секунд в тёмном фэнтези-настроении. Формат WAV + OGG.',clientName:'ООО «Серебряный Рог»',category:'Звук и музыка',budget:15000,deadlineDays:7,tags:['Саундтрек','SFX'],postedAt:'2025-01-18T11:45:00Z',status:'open',authorId:'s5',assigneeId:null,assigneeName:'',isMine:false,isAssignee:false}
 ];
 
 let categories = [
-  {id:'cat1',name:'Frontend',icon:'layout',projectsCount:342},
-  {id:'cat2',name:'Backend',icon:'database',projectsCount:287},
-  {id:'cat3',name:'Mobile',icon:'smartphone',projectsCount:156},
-  {id:'cat4',name:'Дизайн',icon:'palette',projectsCount:421},
-  {id:'cat5',name:'DevOps',icon:'server',projectsCount:98},
-  {id:'cat6',name:'Data Science',icon:'bar-chart-3',projectsCount:74},
-  {id:'cat7',name:'Контент',icon:'pen-line',projectsCount:213},
-  {id:'cat8',name:'Исследования',icon:'search',projectsCount:62},
+  {id:'cat1',name:'Программирование',icon:'code-2',projectsCount:342},
+  {id:'cat2',name:'Геймдизайн',icon:'gamepad-2',projectsCount:287},
+  {id:'cat3',name:'2D-арт и UI',icon:'palette',projectsCount:156},
+  {id:'cat4',name:'3D и анимация',icon:'box',projectsCount:421},
+  {id:'cat5',name:'Звук и музыка',icon:'music',projectsCount:98},
+  {id:'cat6',name:'Нарратив и локализация',icon:'book-open',projectsCount:74},
+  {id:'cat7',name:'QA и плейтесты',icon:'bug',projectsCount:213},
+  {id:'cat8',name:'Продюсирование',icon:'clipboard-list',projectsCount:62},
 ];
+
+let tagCatalog = [
+  {category:'Программирование', tags:['Unity','Unreal Engine','Godot','C#','C++','Мультиплеер','Оптимизация','Прототип']},
+  {category:'Геймдизайн', tags:['Механики','Баланс','Левел-дизайн','Экономика','Нарративный дизайн','Прототип']},
+  {category:'2D-арт и UI', tags:['Спрайты','Концепт-арт','UI/UX','Иконки','Анимация','Окружение']},
+  {category:'3D и анимация', tags:['Моделирование','Риггинг','Анимация','Текстуры','Освещение','Окружение']},
+  {category:'Звук и музыка', tags:['Саундтрек','SFX','Озвучка','Аудиомикс','Эмбиент']},
+  {category:'Нарратив и локализация', tags:['Сценарий','Лор','Диалоги','Локализация','Копирайтинг']},
+  {category:'QA и плейтесты', tags:['Плейтест','Автотесты','Баг-репорты','Баланс','Регрессия']},
+  {category:'Продюсирование', tags:['Планирование','Издатель','Маркетинг','Комьюнити','Документация']},
+];
+
+let projectRoles = ['Программист','Геймдизайнер','2D-художник','3D-художник','Звукорежиссёр','Сценарист','QA-тестировщик','Продюсер','Участник'];
 
 let achievements = [
   {id:'a1',name:'Первый заказ',description:'Завершите свой первый заказ',icon:'check-circle-2',unlockedCount:18420},
@@ -94,22 +126,23 @@ let platformStats = {
 let API_MODE = false;   // сервер ответил, работаем с базой
 let DEMO_MODE = false;  // сервер недоступен, работаем на моках
 let myServices = [     // услуги текущего пользователя
-  {id:'sv1',title:'Лендинг под ключ',description:'Соберу адаптивный лендинг на React: вёрстка по макету, анимации, подключение форм и аналитикой.', price:6500,deliveryDays:10},
-  {id:'sv2',title:'Доработка интерфейса',description:'Исправлю баги и доработаю существующий интерфейс: адаптивность, состояния, доступность.',price:1800,deliveryDays:3}
+  {id:'sv1',title:'Игровой прототип на Unity',description:'Соберу играбельный прототип: управление, базовые механики, UI и сборка под ПК.', price:65000,deliveryDays:10,category:'Программирование',tags:['Unity','C#','Прототип']},
+  {id:'sv2',title:'Геймдизайн-консультация',description:'Разберу механики, баланс и экономику вашей игры, дам рекомендации по развитию.',price:5000,deliveryDays:1,category:'Геймдизайн',tags:['Механики','Баланс','Экономика']}
 ];
 let myApplications = [ // отклики текущего пользователя
-  {id:'ap1',projectId:'p2',title:'Доработать лендинг — страдает конверсия',category:'Frontend', budget:65000,status:'open',deadlineDays:12,createdAt:'2025-01-18T15:00:00Z'},
-  {id:'ap2',projectId:'p7',title:'Написать серию статей для блога',category:'Контент',budget:24000,status:'open',deadlineDays:10,createdAt:'2025-01-21T10:00:00Z'}
+  {id:'ap1',projectId:'p2',title:'Доработать боевую систему — страдает баланс',category:'Геймдизайн', budget:65000,status:'open',deadlineDays:12,createdAt:'2025-01-18T15:00:00Z'},
+  {id:'ap2',projectId:'p7',title:'Написать лор и диалоги для RPG',category:'Нарратив и локализация',budget:24000,status:'open',deadlineDays:10,createdAt:'2025-01-21T10:00:00Z'}
 ];
 let serviceOffers = [ // публичный каталог услуг специалистов
-  {id:'of1',title:'Лендинг под ключ',description:'Соберу адаптивный лендинг на React: вёрстка по макету, анимации, формы и аналитика.', price:6500,deliveryDays:10,userId:'s1',userName:'Эльдар Воронин',handle:'@codeblade',specialization:'Fullstack-разработчик',level:78,initials:'ЭВ',grad:'grad-1',rating:4.97,isOnline:true,tags:['Лендинг','React','Вёрстка','Аналитика']},
-  {id:'of2',title:'Дизайн-система для продукта',description:'Соберу компоненты, токены и правила — команда перестанет рисовать кнопки заново.',price:12000,deliveryDays:21,userId:'s2',userName:'Мира Звездина',handle:'@miravex',specialization:'Дизайнер',level:64,initials:'МЗ',grad:'grad-2',rating:4.92,isOnline:true,tags:['Дизайн','Компоненты','Токены','Figma']},
-  {id:'of3',title:'ML-модель под вашу задачу',description:'От подготовки данных до деплоя: метрики, baseline и понятная документация.',price:18000,deliveryDays:30,userId:'s6',userName:'Селена Алимова',handle:'@selenaml',specialization:'Data Scientist',level:60,initials:'СА',grad:'grad-6',rating:4.91,isOnline:true,tags:['ML','Python','Data Science','Деплой']}
+  {id:'of1',title:'Игровой прототип на Unity',description:'Соберу играбельный прототип: управление, базовые механики, UI и сборка под ПК. Отдам исходники и инструкцию по запуску.', price:65000,deliveryDays:10,userId:'s1',userName:'Эльдар Воронин',handle:'@codeblade',specialization:'Unity-разработчик',level:78,initials:'ЭВ',grad:'grad-1',rating:4.97,isOnline:true,category:'Программирование',tags:['Unity','C#','Прототип']},
+  {id:'of2',title:'UI-кит для игры',description:'Соберу компоненты интерфейса, иконки и состояния — команда перестанет рисовать кнопки заново.',price:12000,deliveryDays:21,userId:'s2',userName:'Мира Звездина',handle:'@miravex',specialization:'UI-дизайнер',level:64,initials:'МЗ',grad:'grad-2',rating:4.92,isOnline:true,category:'2D-арт и UI',tags:['UI/UX','Иконки','Спрайты']},
+  {id:'of3',title:'Мультиплеер и оптимизация',description:'Настрою сетевой режим, синхронизацию игроков и оптимизирую производительность сборки.',price:18000,deliveryDays:30,userId:'s6',userName:'Селена Алимова',handle:'@selenaml',specialization:'Сетевой программист',level:60,initials:'СА',grad:'grad-6',rating:4.91,isOnline:true,category:'Программирование',tags:['Мультиплеер','Оптимизация','C++']}
 ];
 
 /* ---------- Состояние фильтров ---------- */
-let projectFilters = { tag: '', priceMin: '', priceMax: '', date: '', sort: 'new' };
-let serviceFilters = { spec: '', price: '', date: '', sort: 'new', search: '', exact: false, tags: '' };
+let projectFilters = { category: '', visibility: 'all', tag: '', priceMin: '', priceMax: '', date: '', sort: 'new' };
+let orderFilters = { category: '', status: 'all', sort: 'new' };
+let serviceFilters = { category: '', price: '', date: '', sort: 'new', search: '', exact: false, tags: '' };
 
 /* ---------- Утилиты ---------- */
 function esc(value){
@@ -235,12 +268,17 @@ function applyBootstrap(data){
   if(Array.isArray(data.categories)) categories = data.categories;
   if(Array.isArray(data.achievements)) achievements = data.achievements;
   if(Array.isArray(data.projects)) projects = data.projects;
+  if(Array.isArray(data.orders)) orders = data.orders;
   if(Array.isArray(data.specialists)) specialists = data.specialists;
   if(Array.isArray(data.skills)) skills = data.skills;
+  if(Array.isArray(data.tagCatalog) && data.tagCatalog.length) tagCatalog = data.tagCatalog;
+  if(Array.isArray(data.projectRoles) && data.projectRoles.length) projectRoles = data.projectRoles;
   myApplications = Array.isArray(data.myApplications) ? data.myApplications : [];
   myServices = Array.isArray(data.services) ? data.services : [];
   serviceOffers = Array.isArray(data.serviceOffers) ? data.serviceOffers : [];
   reviews = Array.isArray(data.reviews) ? data.reviews : [];
+  chats = Array.isArray(data.chats) ? data.chats : [];
+  projectChats = Array.isArray(data.projectChats) ? data.projectChats : [];
   currentUser = data.user || null;
 }
 
@@ -310,64 +348,6 @@ async function logoutUser(){
   if(!currentUser) applyAuthUI();
 }
 
-/* ---------- Переключение режима заказчик / исполнитель ---------- */
-function syncRoleSwitch(){
-  const wrap = document.getElementById('profileRoleSwitch');
-  if(!wrap) return;
-  const role = currentUser ? currentUser.role : null;
-  wrap.querySelectorAll('[data-role]').forEach(btn=>{
-    const active = btn.dataset.role === role;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.disabled = false;
-  });
-}
-
-async function switchRole(role){
-  if(!currentUser || currentUser.role === role) return;
-  if(role !== 'client' && role !== 'specialist') return;
-
-  const wrap = document.getElementById('profileRoleSwitch');
-  if(wrap) wrap.querySelectorAll('[data-role]').forEach(btn=>{ btn.disabled = true; });
-
-  const title = role === 'client' ? 'Режим заказчика' : 'Режим исполнителя';
-  const text = role === 'client'
-    ? 'Теперь вы размещаете заказы и ищете исполнителей.'
-    : 'Теперь вы можете откликаться на заказы и предлагать услуги.';
-
-  try {
-    if(!API_MODE){
-      currentUser.role = role;
-      renderAll();
-      applyAuthUI();
-      syncRoleSwitch();
-      toast(title, text);
-      return;
-    }
-
-    const data = await api('/api/me/role', { method:'POST', body:{ role } });
-    applyBootstrap(data);
-    renderAll();
-    applyAuthUI();
-    syncRoleSwitch();
-    toast(title, text);
-  } catch(err){
-    toast('Не удалось сменить режим', err.message, 'error');
-    syncRoleSwitch();
-  }
-}
-
-function setupRoleSwitch(){
-  const wrap = document.getElementById('profileRoleSwitch');
-  if(!wrap) return;
-  wrap.addEventListener('click', (e)=>{
-    const btn = e.target.closest('[data-role]');
-    if(!btn || btn.disabled) return;
-    switchRole(btn.dataset.role);
-  });
-  syncRoleSwitch();
-}
-
 /* ---------- Хедер: состояние входа ---------- */
 function applyAuthUI(){
   const headerRight = document.querySelector('.header-right');
@@ -380,10 +360,7 @@ function applyAuthUI(){
   const badge = document.getElementById('userLevelBadge');
 
   if(currentUser){
-    const isClient = currentUser.role === 'client';
-    if(isClient){
-      if(badge) badge.style.display = 'none';
-    } else if(badge){
+    if(badge){
       badge.style.display = '';
       badge.textContent = currentUser.level;
       badge.classList.add('fct-'+faceitTier(currentUser.level));
@@ -398,6 +375,16 @@ function applyAuthUI(){
       link.setAttribute('aria-label', 'Мой профиль');
       link.textContent = currentUser.level;
       headerRight.insertBefore(link, headerRight.firstChild);
+    }
+
+    const balanceEl = document.getElementById('headerBalance');
+    if(balanceEl){
+      const balanceValue = document.getElementById('headerBalanceValue');
+      const balanceLabel = formatMoney(currentUser.balance);
+      balanceEl.classList.remove('hidden');
+      balanceEl.title = 'Баланс: ' + balanceLabel;
+      balanceEl.setAttribute('aria-label', 'Баланс: ' + balanceLabel);
+      if(balanceValue) balanceValue.textContent = balanceLabel;
     }
 
     if(mobileMenu){
@@ -423,6 +410,8 @@ function applyAuthUI(){
     }
   } else {
     if(badge) badge.style.display = 'none';
+    const balanceEl = document.getElementById('headerBalance');
+    if(balanceEl) balanceEl.classList.add('hidden');
 
     const onLoginPage = !!document.getElementById('loginForm');
     if(!onLoginPage){
@@ -461,7 +450,7 @@ function applyAuthUI(){
   if(ctaSecondary){
     if(currentUser){
       ctaSecondary.href = 'projects.html';
-      ctaSecondary.innerHTML = '<i data-lucide="file-text" class="icon" style="width:1.25rem;height:1.25rem"></i>Смотреть заказы';
+      ctaSecondary.innerHTML = '<i data-lucide="file-text" class="icon" style="width:1.25rem;height:1.25rem"></i>Смотреть проекты';
     } else {
       ctaSecondary.href = 'login.html';
       ctaSecondary.innerHTML = '<i data-lucide="log-in" class="icon" style="width:1.25rem;height:1.25rem"></i>Войти';
@@ -496,8 +485,8 @@ function renderStats(){
   if(!grid) return;
   const items = [
     {label:'Специалистов', value: fmt(platformStats.totalSpecialists), icon:'users'},
-    {label:'Активных заказов', value: fmt(platformStats.activeProjects), icon:'file-text'},
-    {label:'Заказов выполнено', value: fmt(platformStats.completedProjects), icon:'check-circle-2'},
+    {label:'Активных проектов', value: fmt(platformStats.activeProjects), icon:'file-text'},
+    {label:'Проектов завершено', value: fmt(platformStats.completedProjects), icon:'check-circle-2'},
     {label:'Выплачено', value: formatMoney(platformStats.totalEarnings), icon:'wallet'}
   ];
   grid.innerHTML = items.map(s=>(
@@ -531,43 +520,31 @@ function renderProfile(){
   }
 
   const u = currentUser;
-  const isClient = u.role === 'client';
-  const myProjects = projects.filter(p => p.isMine || p.clientName === u.name);
-  const icon = isClient ? 'briefcase' : (specIconMap[u.specialization] || 'user');
-  const stats = isClient
-    ? [
-        {icon:'file-text', label:'Заказов', value:myProjects.length},
-        {icon:'unlock', label:'Открытых', value:myProjects.filter(p=>p.status === 'open').length},
-        {icon:'users', label:'Откликов', value:myProjects.reduce((s,p)=>s+(Number(p.applicantsCount)||0),0)},
-        {icon:'wallet', label:'Бюджет', value:formatMoney(myProjects.reduce((s,p)=>s+(Number(p.budget)||0),0))}
-      ]
-    : [
-        {icon:'trending-up', label:'Ранг', value:(u.rank ? '#'+u.rank : '—')},
-        {icon:'check-circle-2', label:'Заказов', value:u.completedProjects},
-        {icon:'star', label:'Рейтинг', value:Number(u.rating).toFixed(2)},
-        {icon:'wallet', label:'Заработано', value:formatMoney(u.earnings)}
-      ];
+  const icon = specIconMap[u.specialization] || 'user';
+  const stats = [
+    {icon:'star', label:'Рейтинг', value:Number(u.rating).toFixed(2)},
+    {icon:'message-square', label:'Отзывы', value:u.reviewsCount || 0},
+    {icon:'layers', label:'Направлений', value:(u.skills || []).length},
+    {icon:'zap', label:'Опыт', value:fmt(u.xp || 0)}
+  ];
   card.innerHTML = (
     '<a class="card profile-card frpg-edge-top frpg-glow-hover" href="profile.html" aria-label="Открыть личный профиль">'+
       '<div class="profile-head">'+
         '<span class="label"><i data-lucide="user" class="icon" style="width:1rem;height:1rem"></i>Ваш профиль</span>'+
-        (isClient
-          ? '<span class="badge role-badge">Заказчик</span>'
-          : '<span class="badge lvl-badge md solid fct-'+faceitTier(u.level)+'">'+u.level+'</span>')+
+        '<span class="badge lvl-badge md solid fct-'+faceitTier(u.level)+'">'+u.level+'</span>'+
       '</div>'+
       '<div class="profile-top">'+
         '<div class="avatar lg '+esc(u.grad)+'">'+esc(u.avatarInitials)+'</div>'+
         '<div>'+
           '<h3>'+esc(u.name)+'</h3>'+
           '<div class="handle">'+esc(u.handle)+'</div>'+
-          '<span class="spec-chip"><i data-lucide="'+icon+'" class="icon"></i>'+esc(isClient ? 'Заказчик' : (u.specialization || 'Специалист'))+'</span>'+
+          '<span class="spec-chip"><i data-lucide="'+icon+'" class="icon"></i>'+esc(u.specialization || 'Пользователь')+'</span>'+
         '</div>'+
       '</div>'+
-      (isClient ? '' :
-        '<div class="progress">'+
-          '<div class="progress-head"><span>До следующего уровня</span><span class="mono">'+fmt(u.xp)+' / '+fmt(u.xpToNextLevel)+'</span></div>'+
-          '<div class="progress-track fct-'+faceitTier(u.level)+'"><div class="progress-fill" style="width:'+Math.min(100, Math.round((u.xp||0)/Math.max(1,u.xpToNextLevel)*100))+'%"></div></div>'+
-        '</div>')+
+      '<div class="progress">'+
+        '<div class="progress-head"><span>До следующего уровня</span><span class="mono">'+fmt(u.xp)+' / '+fmt(u.xpToNextLevel)+'</span></div>'+
+        '<div class="progress-track fct-'+faceitTier(u.level)+'"><div class="progress-fill" style="width:'+Math.min(100, Math.round((u.xp||0)/Math.max(1,u.xpToNextLevel)*100))+'%"></div></div>'+
+      '</div>'+
       '<div class="stats-4">'+stats.map(s=>(
         '<div class="stat-box"><i data-lucide="'+s.icon+'" class="icon"></i><div class="v mono">'+s.value+'</div><div class="l">'+s.label+'</div></div>'
       )).join('')+'</div>'+
@@ -582,12 +559,12 @@ function renderCategories(){
   const grid = document.getElementById('categoriesGrid');
   if(!grid) return;
   const total = document.getElementById('catTotal');
-  if(total) total.textContent = categories.reduce((s,c)=>s+(Number(c.projectsCount)||0),0).toLocaleString('ru-RU')+' заказов';
+  if(total) total.textContent = categories.reduce((s,c)=>s+(Number(c.projectsCount)||0),0).toLocaleString('ru-RU')+' проектов';
   grid.innerHTML = categories.map(c=>(
-    '<a class="cat-btn" href="projects.html">'+
+    '<a class="cat-btn" href="projects.html?category='+encodeURIComponent(c.name)+'">'+
       '<div class="cat-icon"><i data-lucide="'+esc(c.icon)+'" class="icon"></i></div>'+
       '<span class="cat-name">'+esc(c.name)+'</span>'+
-      '<span class="cat-count">'+c.projectsCount+' заказов</span>'+
+      '<span class="cat-count">'+c.projectsCount+' проектов</span>'+
     '</a>'
   )).join('');
 }
@@ -595,7 +572,6 @@ function renderCategories(){
 /* ---------- Рендер: заказы ---------- */
 function projectButton(p){
   const guest = !currentUser;
-  const locked = !guest && currentUser.level < p.requiredLevel;
   const applied = !guest && !!p.applied;
 
   if(applied){
@@ -605,17 +581,12 @@ function projectButton(p){
   }
   if(!guest && p.isMine){
     return '<button class="proj-cta done" type="button" data-pid="'+esc(p.id)+'" data-state="mine" disabled>'+
-      '<span style="display:inline-flex;align-items:center;gap:.5rem"><i data-lucide="user" class="icon" style="width:1rem;height:1rem"></i>Ваш заказ</span>'+
+      '<span style="display:inline-flex;align-items:center;gap:.5rem"><i data-lucide="user" class="icon" style="width:1rem;height:1rem"></i>Ваш проект</span>'+
     '</button>';
   }
   if(guest){
     return '<button class="proj-cta locked" type="button" data-pid="'+esc(p.id)+'" data-state="guest">'+
       '<span style="display:inline-flex;align-items:center;gap:.5rem"><i data-lucide="log-in" class="icon" style="width:1rem;height:1rem"></i>Войти, чтобы откликнуться</span>'+
-    '</button>';
-  }
-  if(locked){
-    return '<button class="proj-cta locked" type="button" data-pid="'+esc(p.id)+'" data-state="locked">'+
-      '<span style="display:inline-flex;align-items:center;gap:.5rem"><i data-lucide="lock" class="icon" style="width:1rem;height:1rem"></i>Требуется ур. '+p.requiredLevel+'</span>'+
     '</button>';
   }
   return '<button class="proj-cta ok" type="button" data-pid="'+esc(p.id)+'" data-state="ok">'+
@@ -627,16 +598,29 @@ function projectButton(p){
 function projectCardHTML(p, options){
   options = options || {};
   const tags = (p.tags || []).slice(0,4).map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
+  const isPrivate = p.visibility === 'private';
+  const visBadge = isPrivate
+    ? '<span class="tag tag-private"><i data-lucide="lock" class="icon"></i>Закрытый</span>'
+    : '<span class="tag tag-public"><i data-lucide="globe" class="icon"></i>Публичный</span>';
+  const members = Number(p.membersCount || 0);
   return (
-    '<article class="proj-card frpg-glow-hover">'+
-      '<div class="proj-meta-top"><span class="tag tag-primary">'+esc(p.category)+'</span><span>'+timeAgo(p.postedAt)+'</span></div>'+
-      '<h3 class="proj-title">'+esc(p.title)+'</h3>'+
+    '<article class="proj-card frpg-glow-hover" tabindex="0" role="link" data-href="project.html?id='+encodeURIComponent(p.id)+'">'+
+      '<a class="proj-title-link" href="project.html?id='+encodeURIComponent(p.id)+'"><h3 class="proj-title">'+esc(p.title)+'</h3></a>'+
+      '<div class="proj-meta-top">'+
+        '<span class="proj-time" style="display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap">'+
+          '<i data-lucide="clock" class="icon" style="width:.875rem;height:.875rem"></i>'+timeAgo(p.postedAt)+
+        '</span>'+
+        '<span class="proj-meta-right" style="display:inline-flex;align-items:center;gap:.375rem;flex-wrap:wrap;justify-content:flex-end">'+
+          '<span class="tag tag-primary">'+esc(p.category)+'</span>'+visBadge+
+        '</span>'+
+      '</div>'+
       '<p class="proj-desc">'+esc(p.description)+'</p>'+
       '<div class="proj-tags">'+tags+'</div>'+
       '<div class="proj-budget"><i data-lucide="wallet" class="icon"></i><span class="mono">'+formatMoney(p.budget)+'</span></div>'+
       '<div class="proj-meta-bottom">'+
-        starsHTML(p.difficulty)+
+        (p.xpReward ? '<span title="Опыт за выполнение проекта" style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="zap" class="icon" style="width:.875rem;height:.875rem"></i>'+fmt(p.xpReward)+' XP</span>' : '')+
         '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="users" class="icon" style="width:.875rem;height:.875rem"></i>'+p.applicantsCount+'</span>'+
+        (members ? '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="user-check" class="icon" style="width:.875rem;height:.875rem"></i>'+members+'</span>' : '')+
         '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="clock" class="icon" style="width:.875rem;height:.875rem"></i>'+p.deadlineDays+' дн.</span>'+
       '</div>'+
       (options.guest
@@ -656,6 +640,21 @@ function bindProjectActions(root){
       if(p) applyToProject(p, btn);
     });
   });
+
+  // Вся карточка кликабельна — открывает страницу проекта, кроме кнопок и ссылок
+  scope.querySelectorAll('.proj-card[data-href]').forEach(card=>{
+    const open = ()=>{ location.href = card.dataset.href; };
+    card.addEventListener('click', e=>{
+      if(e.target.closest('a, button')) return;
+      open();
+    });
+    card.addEventListener('keydown', e=>{
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      if(e.target.closest('a, button')) return;
+      e.preventDefault();
+      open();
+    });
+  });
 }
 
 function renderProjects(){
@@ -669,7 +668,9 @@ function renderProjects(){
 }
 
 function initProjectFilters(){
+  const categorySel = document.getElementById('projectCategoryFilter');
   const tagSel = document.getElementById('projectTagFilter');
+  const visibilitySel = document.getElementById('projectVisibilityFilter');
   const priceMinInp = document.getElementById('projectPriceMinFilter');
   const priceMaxInp = document.getElementById('projectPriceFilter');
   const dateSel = document.getElementById('projectDateFilter');
@@ -677,15 +678,31 @@ function initProjectFilters(){
   const resetBtn = document.getElementById('resetProjectFilters');
   if(!tagSel || !priceMinInp || !priceMaxInp || !dateSel || !sortSel || !resetBtn) return;
 
-  // Уникальные теги из всех проектов
+  // Категории и теги — только из единой геймдев-таксономии, как в форме проекта
+  const categoryNames = new Set();
+  (categories || []).forEach(c=> categoryNames.add(c.name));
+  const categoryOptions = ['<option value="">Все категории</option>'] +
+    [...categoryNames].map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
+  if(categorySel){
+    categorySel.innerHTML = categoryOptions;
+    const fromUrl = new URLSearchParams(location.search).get('category');
+    if(fromUrl && categoryNames.has(fromUrl)) projectFilters.category = fromUrl;
+    categorySel.value = projectFilters.category;
+  }
+
   const tags = new Set();
-  projects.forEach(p=> (p.tags || []).forEach(t=>tags.add(t)));
+  (tagCatalog || []).forEach(group=> (group.tags || []).forEach(t=>tags.add(t)));
   const tagOptions = ['<option value="">Все теги</option>'] +
-    [...tags].sort().map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
+    [...tags].sort((a,b)=>a.localeCompare(b,'ru')).map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
   tagSel.innerHTML = tagOptions;
   tagSel.value = projectFilters.tag;
+  const visFromUrl = new URLSearchParams(location.search).get('visibility');
+  if(visFromUrl && ['public', 'private', 'mine'].includes(visFromUrl)) projectFilters.visibility = visFromUrl;
+  if(visibilitySel) visibilitySel.value = projectFilters.visibility;
 
-  const apply = ()=>{
+  const applyFilters = ()=>{
+    projectFilters.category = categorySel ? categorySel.value : '';
+    projectFilters.visibility = visibilitySel ? visibilitySel.value : 'all';
     projectFilters.tag = tagSel.value;
     projectFilters.priceMin = priceMinInp.value;
     projectFilters.priceMax = priceMaxInp.value;
@@ -693,22 +710,260 @@ function initProjectFilters(){
     projectFilters.sort = sortSel.value;
     renderProjects();
   };
-  tagSel.addEventListener('change', apply);
-  priceMinInp.addEventListener('input', apply);
-  priceMaxInp.addEventListener('input', apply);
-  dateSel.addEventListener('change', apply);
-  sortSel.addEventListener('change', apply);
+  if(categorySel) categorySel.addEventListener('change', applyFilters);
+  if(visibilitySel) visibilitySel.addEventListener('change', applyFilters);
+  tagSel.addEventListener('change', applyFilters);
+  priceMinInp.addEventListener('input', applyFilters);
+  priceMaxInp.addEventListener('input', applyFilters);
+  dateSel.addEventListener('change', applyFilters);
+  sortSel.addEventListener('change', applyFilters);
   resetBtn.addEventListener('click', ()=>{
-    projectFilters = { tag: '', priceMin: '', priceMax: '', date: '', sort: 'new' };
+    projectFilters = { category: '', visibility: 'all', tag: '', priceMin: '', priceMax: '', date: '', sort: 'new' };
+    if(categorySel) categorySel.value = '';
+    if(visibilitySel) visibilitySel.value = 'all';
     tagSel.value = ''; priceMinInp.value = ''; priceMaxInp.value = ''; dateSel.value = ''; sortSel.value = 'new';
     renderProjects();
   });
+
+  // Применяем категорию из адреса (?category=...) и синхронизируем остальные фильтры
+  applyFilters();
 }
 
 function updateProjectFilterTags(){
   const tagSel = document.getElementById('projectTagFilter');
   if(!tagSel) return;
   tagSel.value = projectFilters.tag;
+}
+
+/* ---------- Рендер: заказы (мини-поручения) ---------- */
+function orderStatusMeta(status){
+  if(status === 'taken') return { label:'В работе', cls:'tag-private', icon:'clock' };
+  if(status === 'completed') return { label:'Завершён', cls:'tag-public', icon:'check' };
+  if(status === 'cancelled') return { label:'Отменён', cls:'', icon:'x' };
+  return { label:'Открыт', cls:'tag-public', icon:'globe' };
+}
+
+function orderActionsHTML(o){
+  if(!currentUser){
+    return '<button class="proj-cta locked" type="button" data-order-login>'+
+      '<span style="display:inline-flex;align-items:center;gap:.5rem"><i data-lucide="log-in" class="icon" style="width:1rem;height:1rem"></i>Войти, чтобы взять заказ</span></button>';
+  }
+
+  const buttons = [];
+  if(o.status === 'open'){
+    if(o.isMine){
+      buttons.push('<button class="btn btn-ghost btn-sm" type="button" style="flex:1" data-order-cancel="'+esc(o.id)+'"><i data-lucide="x" class="icon"></i>Отменить</button>');
+    } else {
+      buttons.push('<button class="btn btn-primary btn-sm" type="button" style="flex:1" data-order-take="'+esc(o.id)+'"><i data-lucide="hand" class="icon"></i>Взять заказ</button>');
+    }
+  } else if(o.status === 'taken'){
+    if(o.isMine || o.isAssignee){
+      buttons.push('<button class="btn btn-primary btn-sm" type="button" style="flex:1" data-order-complete="'+esc(o.id)+'"><i data-lucide="check-check" class="icon"></i>Завершить</button>');
+    } else {
+      buttons.push('<button class="btn btn-ghost btn-sm" type="button" style="flex:1" disabled><i data-lucide="lock" class="icon"></i>Уже в работе</button>');
+    }
+    if(o.isMine){
+      buttons.push('<button class="btn btn-ghost btn-sm" type="button" style="flex:1" data-order-cancel="'+esc(o.id)+'"><i data-lucide="x" class="icon"></i>Отменить</button>');
+    }
+  }
+
+  if(!buttons.length) return '';
+  return '<div class="order-actions" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem">'+buttons.join('')+'</div>';
+}
+
+function orderCardHTML(o){
+  const tags = (o.tags || []).slice(0,4).map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
+  const st = orderStatusMeta(o.status);
+  const assignee = o.assigneeName
+    ? '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="user-check" class="icon" style="width:.875rem;height:.875rem"></i>'+esc(o.assigneeName)+'</span>'
+    : '';
+  return (
+    '<article class="proj-card frpg-glow-hover">'+
+      '<h3 class="proj-title">'+esc(o.title)+'</h3>'+
+      '<div class="proj-meta-top">'+
+        '<span class="proj-time" style="display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap">'+
+          '<i data-lucide="clock" class="icon" style="width:.875rem;height:.875rem"></i>'+timeAgo(o.postedAt)+
+        '</span>'+
+        '<span class="proj-meta-right" style="display:inline-flex;align-items:center;gap:.375rem;flex-wrap:wrap;justify-content:flex-end">'+
+          '<span class="tag tag-primary">'+esc(o.category)+'</span>'+
+          '<span class="tag '+st.cls+'"><i data-lucide="'+st.icon+'" class="icon"></i>'+st.label+'</span>'+
+        '</span>'+
+      '</div>'+
+      '<p class="proj-desc">'+esc(o.description)+'</p>'+
+      '<div class="proj-tags">'+tags+'</div>'+
+      '<div class="proj-budget"><i data-lucide="wallet" class="icon"></i><span class="mono">'+formatMoney(o.budget)+'</span></div>'+
+      '<div class="proj-meta-bottom">'+
+        '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="building-2" class="icon" style="width:.875rem;height:.875rem"></i>'+esc(o.clientName)+'</span>'+
+        assignee+
+        '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="timer" class="icon" style="width:.875rem;height:.875rem"></i>'+o.deadlineDays+' дн.</span>'+
+      '</div>'+
+      orderActionsHTML(o)+
+    '</article>'
+  );
+}
+
+function renderOrders(){
+  const grid = document.getElementById('ordersGrid');
+  if(!grid) return;
+
+  let list = [...orders];
+  if(orderFilters.category) list = list.filter(o=>o.category === orderFilters.category);
+  if(orderFilters.status === 'mine') list = list.filter(o=>o.isMine || o.isAssignee);
+  else if(orderFilters.status !== 'all') list = list.filter(o=>o.status === orderFilters.status);
+  if(orderFilters.sort === 'old') list.sort((a,b)=>new Date(a.postedAt)-new Date(b.postedAt));
+  else if(orderFilters.sort === 'budget-desc') list.sort((a,b)=>b.budget-a.budget);
+  else if(orderFilters.sort === 'budget-asc') list.sort((a,b)=>a.budget-b.budget);
+  else list.sort((a,b)=>new Date(b.postedAt)-new Date(a.postedAt));
+
+  if(!list.length){
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h3>Заказов пока нет</h3><p>Создайте первое мини-поручение или сбросьте фильтры.</p></div>';
+    icons();
+    return;
+  }
+  grid.innerHTML = list.map(orderCardHTML).join('');
+  bindOrderActions(grid);
+  icons();
+}
+
+function bindOrderActions(root){
+  const scope = root || document;
+  scope.querySelectorAll('[data-order-login]').forEach(btn=>{
+    btn.addEventListener('click', ()=>location.href = loginUrl('orders.html'));
+  });
+  scope.querySelectorAll('[data-order-take]').forEach(btn=>{
+    btn.addEventListener('click', ()=>takeOrder(btn.dataset.orderTake, btn));
+  });
+  scope.querySelectorAll('[data-order-complete]').forEach(btn=>{
+    btn.addEventListener('click', ()=>finishOrder(btn.dataset.orderComplete, btn));
+  });
+  scope.querySelectorAll('[data-order-cancel]').forEach(btn=>{
+    btn.addEventListener('click', ()=>cancelOrder(btn.dataset.orderCancel, btn));
+  });
+}
+
+function initOrderFilters(){
+  const categorySel = document.getElementById('orderCategoryFilter');
+  const statusSel = document.getElementById('orderStatusFilter');
+  const sortSel = document.getElementById('orderSortFilter');
+  const resetBtn = document.getElementById('resetOrderFilters');
+  if(!categorySel || !statusSel || !sortSel || !resetBtn) return;
+
+  categorySel.innerHTML = '<option value="">Все категории</option>' +
+    categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  categorySel.value = orderFilters.category;
+  statusSel.value = orderFilters.status;
+  sortSel.value = orderFilters.sort;
+
+  const apply = ()=>{
+    orderFilters.category = categorySel.value;
+    orderFilters.status = statusSel.value;
+    orderFilters.sort = sortSel.value;
+    renderOrders();
+  };
+  categorySel.addEventListener('change', apply);
+  statusSel.addEventListener('change', apply);
+  sortSel.addEventListener('change', apply);
+  resetBtn.addEventListener('click', ()=>{
+    orderFilters = { category:'', status:'all', sort:'new' };
+    categorySel.value = '';
+    statusSel.value = 'all';
+    sortSel.value = 'new';
+    renderOrders();
+  });
+}
+
+function openOrderModal(){
+  const catOptions = categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  openModal({
+    title: 'Новый заказ',
+    subtitle: 'Мини-поручение для одного исполнителя: без команды, приглашений и общего чата.',
+    submitText: 'Опубликовать заказ',
+    body:
+      '<div class="modal-grid">'+
+        '<label class="field modal-field-full"><span class="field-label">Что нужно сделать</span>'+
+          '<input name="title" maxlength="120" placeholder="Например: нарисовать 6 иконок способностей" required /></label>'+
+        '<label class="field"><span class="field-label">Категория</span>'+
+          '<select name="category">'+catOptions+'</select></label>'+
+        '<label class="field"><span class="field-label">Бюджет, ₽</span>'+
+          '<input name="budget" type="number" min="100" max="500000" step="500" placeholder="5000" required /></label>'+
+        '<label class="field"><span class="field-label">Срок, дней</span>'+
+          '<input name="deadlineDays" type="number" min="1" max="30" placeholder="3" required /></label>'+
+        '<label class="field modal-field-full"><span class="field-label">Описание</span>'+
+          '<textarea name="description" rows="4" maxlength="800" placeholder="Коротко опишите результат, формат и требования..." required></textarea></label>'+
+      '</div>',
+    onSubmit: async (fd)=>{
+      const payload = {
+        title: formValue(fd, 'title'),
+        description: formValue(fd, 'description'),
+        category: formValue(fd, 'category'),
+        budget: Number(formValue(fd, 'budget')),
+        deadlineDays: Number(formValue(fd, 'deadlineDays'))
+      };
+      if(payload.title.length < 5) throw new Error('Название — минимум 5 символов.');
+      if(payload.description.length < 10) throw new Error('Описание — минимум 10 символов.');
+      if(!Number.isFinite(payload.budget) || payload.budget < 100) throw new Error('Укажите бюджет от 100 ₽.');
+      if(!Number.isFinite(payload.deadlineDays) || payload.deadlineDays < 1) throw new Error('Укажите срок в днях.');
+
+      if(!API_MODE){
+        orders.unshift({
+          id:'o'+Date.now(), title:payload.title, description:payload.description,
+          clientName: currentUser ? currentUser.name : 'Вы',
+          category:payload.category, budget:payload.budget, deadlineDays:payload.deadlineDays,
+          tags:[], postedAt:new Date().toISOString(), status:'open',
+          authorId: currentUser ? currentUser.id : null, assigneeId:null,
+          isMine:!!currentUser, isAssignee:false
+        });
+        renderOrders();
+        toast('Заказ опубликован', '«'+payload.title+'» появился в каталоге.');
+        return;
+      }
+
+      await api('/api/orders', { method:'POST', body:payload });
+      toast('Заказ опубликован', '«'+payload.title+'» появился в каталоге заказов.');
+      await refreshData();
+      renderOrders();
+    }
+  });
+}
+
+async function takeOrder(id, btn){
+  if(!requireAuth('Войдите, чтобы взять заказ.')) return;
+  if(btn) btn.disabled = true;
+  try {
+    await api('/api/orders/'+encodeURIComponent(id)+'/take', { method:'POST' });
+    toast('Заказ взят', 'Теперь он закреплён за вами. Свяжитесь с заказчиком в чатах.');
+    await refreshData();
+    renderOrders();
+  } catch(e){
+    if(btn) btn.disabled = false;
+    toast('Не удалось взять заказ', e.message, 'error');
+  }
+}
+
+async function finishOrder(id, btn){
+  if(btn) btn.disabled = true;
+  try {
+    await api('/api/orders/'+encodeURIComponent(id), { method:'PATCH', body:{ status:'completed' } });
+    toast('Заказ завершён', 'Поручение отмечено выполненным.');
+    await refreshData();
+    renderOrders();
+  } catch(e){
+    if(btn) btn.disabled = false;
+    toast('Не удалось завершить заказ', e.message, 'error');
+  }
+}
+
+async function cancelOrder(id, btn){
+  if(btn) btn.disabled = true;
+  try {
+    await api('/api/orders/'+encodeURIComponent(id), { method:'PATCH', body:{ status:'cancelled' } });
+    toast('Заказ отменён', 'Заказ больше не показывается как активный.');
+    await refreshData();
+    renderOrders();
+  } catch(e){
+    if(btn) btn.disabled = false;
+    toast('Не удалось отменить заказ', e.message, 'error');
+  }
 }
 
 function parsePriceRange(range){
@@ -722,14 +977,28 @@ function parsePriceRange(range){
 function filterAndSortProjects(){
   let list = [...projects];
 
+  // Категория (направление)
+  if(projectFilters.category){
+    list = list.filter(p=> p.category === projectFilters.category);
+  }
+
+  // Доступ: публичные / закрытые / мои проекты
+  if(projectFilters.visibility === 'public'){
+    list = list.filter(p=> (p.visibility || 'public') === 'public');
+  } else if(projectFilters.visibility === 'private'){
+    list = list.filter(p=> p.visibility === 'private');
+  } else if(projectFilters.visibility === 'mine'){
+    list = list.filter(p=> p.isMine || p.isMember);
+  }
+
   // Тег
   if(projectFilters.tag){
     list = list.filter(p=> (p.tags || []).includes(projectFilters.tag));
   }
 
   // Бюджет (от и до)
-  const minBudget = Number(projectFilters.priceMin);
-  const maxBudget = Number(projectFilters.priceMax);
+  const minBudget = projectFilters.priceMin === '' ? NaN : Number(projectFilters.priceMin);
+  const maxBudget = projectFilters.priceMax === '' ? NaN : Number(projectFilters.priceMax);
   if(Number.isFinite(minBudget) || Number.isFinite(maxBudget)){
     list = list.filter(p=>{
       const b = Number(p.budget) || 0;
@@ -761,14 +1030,10 @@ function filterAndSortProjects(){
 }
 
 async function applyToProject(p, btn){
-  if(!requireAuth('Войдите, чтобы откликаться на заказы.')) return;
+  if(!requireAuth('Войдите, чтобы откликаться на проекты.')) return;
 
-  if(currentUser.level < p.requiredLevel){
-    toast('Заказ недоступен', 'Требуется уровень '+p.requiredLevel+'. Повысьте уровень и возвращайтесь.', 'error');
-    return;
-  }
   if(p.applied){
-    toast('Отклик уже отправлен', 'Этот заказ уже в списке ваших откликов.', 'info');
+    toast('Отклик уже отправлен', 'Этот проект уже в списке ваших откликов.', 'info');
     return;
   }
 
@@ -802,7 +1067,7 @@ function specialistCardHTML(s, options){
     ? '<button class="spec-cta locked" type="button" data-guest-cta="specialist"><i data-lucide="lock" class="icon" style="width:1rem;height:1rem"></i>Написать — после входа</button>'
     : '<button class="spec-cta" type="button" data-sid="'+esc(s.id)+'"><i data-lucide="message-square" class="icon" style="width:1rem;height:1rem"></i>Написать</button>';
   return (
-    '<article class="spec-card frpg-glow-hover">'+
+    '<article class="spec-card frpg-glow-hover" tabindex="0" role="link" data-href="specialist.html?id='+encodeURIComponent(s.id)+'">'+
       '<div class="spec-top">'+
         '<div class="spec-avatar-wrap">'+
           '<div class="spec-avatar '+esc(s.grad)+'">'+esc(s.avatarInitials)+'</div>'+
@@ -821,20 +1086,13 @@ function specialistCardHTML(s, options){
       '</div>'+
       '<p class="spec-bio">'+esc(s.bio || 'Специалист пока не заполнил описание.')+'</p>'+
       '<div class="spec-skills">'+(s.skills || []).slice(0,4).map(sk=>'<span class="tag">'+esc(sk.name)+'</span>').join('')+'</div>'+
-      '<div class="spec-stats">'+
-        '<div class="spec-stat"><i data-lucide="check-circle-2" class="icon emerald"></i><span class="v mono">'+s.completedProjects+'</span><span class="l">заказов</span></div>'+
-        '<div class="spec-stat"><i data-lucide="wallet" class="icon primary"></i><span class="v mono">'+formatMoney(s.earnings)+'</span></div>'+
-      '</div>'+
       cta+
     '</article>'
   );
 }
 
-function renderSpecialists(){
-  const grid = document.getElementById('specialistsGrid');
-  if(!grid) return;
-  grid.innerHTML = specialists.map(s=>specialistCardHTML(s)).join('');
-  grid.querySelectorAll('.spec-cta[data-sid]').forEach(btn=>{
+function bindSpecialistCards(scope){
+  scope.querySelectorAll('.spec-cta[data-sid]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const s = specialists.find(x=>String(x.id) === btn.dataset.sid);
       if(!s) return;
@@ -842,6 +1100,28 @@ function renderSpecialists(){
       openMessageModal(s);
     });
   });
+
+  // Вся карточка кликабельна — открывает профиль специалиста, кроме кнопок и ссылок
+  scope.querySelectorAll('.spec-card[data-href]').forEach(card=>{
+    const open = ()=>{ location.href = card.dataset.href; };
+    card.addEventListener('click', e=>{
+      if(e.target.closest('a, button')) return;
+      open();
+    });
+    card.addEventListener('keydown', e=>{
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      if(e.target.closest('a, button')) return;
+      e.preventDefault();
+      open();
+    });
+  });
+}
+
+function renderSpecialists(){
+  const grid = document.getElementById('specialistsGrid');
+  if(!grid) return;
+  grid.innerHTML = specialists.map(s=>specialistCardHTML(s)).join('');
+  bindSpecialistCards(grid);
   icons();
 }
 
@@ -869,7 +1149,6 @@ function renderProfilePage(){
   if(!currentUser) return;
 
   const u = currentUser;
-  const isClient = u.role === 'client';
   const myProjects = projects
     .filter(p => p.isMine || p.clientName === u.name)
     .sort((a,b)=> new Date(b.postedAt) - new Date(a.postedAt));
@@ -877,179 +1156,137 @@ function renderProfilePage(){
     const el = document.getElementById(id);
     if(el) el.textContent = value;
   };
-  const toggle = (id, hide) => {
-    const el = document.getElementById(id);
-    if(el) el.classList.toggle('hidden', hide);
-  };
   const joinedLabel = new Date(u.joinedAt).toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' });
 
-  toggle('profileLevel', isClient);
-  toggle('profileLevelInline', isClient);
-  ['profileXpPanel', 'profileSkillsPanel', 'profileAchievementsPanel', 'profileReviewsPanel']
-    .forEach(id=>toggle(id, isClient));
-  toggle('profileClientOrdersPanel', !isClient);
-  toggle('profileResponseItem', isClient);
-  toggle('profileRoleBadge', !isClient);
-
-  const avatar = document.getElementById('profileAvatar');
-  if(avatar){ avatar.textContent = u.avatarInitials; avatar.className = 'avatar xl ' + u.grad; }
-
   setText('profileName', u.name);
-  if(!isClient){ 
-    setText('profileLevel', u.level);
-    setText('profileLevelInline', u.level);
-    ['userLevelBadge','profileLevel','profileLevelInline'].forEach(id=>{
-      const el = document.getElementById(id);
-      if(el) el.classList.add('fct-'+faceitTier(u.level));
-    });
-  }
-  setText('profileHandle', (u.handle || '') + ' · ' + (isClient ? 'Заказчик' : (u.specialization || 'Специалист')));
+  setText('profileLevel', u.level);
+  setText('profileLevelInline', u.level);
+  ['userLevelBadge','profileLevel','profileLevelInline'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.classList.add('fct-'+faceitTier(u.level));
+  });
+  setText('profileHandle', (u.handle || '') + (u.specialization ? ' · ' + u.specialization : ''));
   setText('profileBioFull', u.bio || 'Пока без описания.');
-  setText('profileLocation', u.city || 'Город не указан');
   setText('profileJoined', 'На платформе с ' + joinedLabel);
+  setText('profileXpText', fmt(u.xp) + ' / ' + fmt(u.xpToNextLevel) + ' XP');
+  setText('profileNextLevel', 'До уровня ' + (u.level + 1) + ' — ' + fmt(Math.max(0, u.xpToNextLevel - u.xp)) + ' XP');
+  const fill = document.getElementById('profileXpFill');
+  const track = document.getElementById('profileXpTrack');
+  if(track) track.classList.add('fct-'+faceitTier(u.level));
+  if(fill) fill.style.width = Math.min(100, Math.round((u.xp||0) / Math.max(1,u.xpToNextLevel) * 100)) + '%';
 
-  if(isClient){
-    setText('profileOnTime', 'Заказов размещено: ' + myProjects.length);
-  } else {
-    setText('profileResponse', 'Отвечает за ~' + u.responseTime);
-    setText('profileOnTime', u.completedOnTime + ' из ' + u.completedProjects + ' заказов в срок');
-    setText('profileXpText', fmt(u.xp) + ' / ' + fmt(u.xpToNextLevel) + ' XP');
-    setText('profileNextLevel', 'До уровня ' + (u.level + 1) + ' — ' + fmt(Math.max(0, u.xpToNextLevel - u.xp)) + ' XP');
-
-    const fill = document.getElementById('profileXpFill');
-    const track = document.getElementById('profileXpTrack');
-    if(track) track.classList.add('fct-'+faceitTier(u.level));
-    if(fill) fill.style.width = Math.min(100, Math.round((u.xp||0) / Math.max(1,u.xpToNextLevel) * 100)) + '%';
-  }
-
-  const statBoxes = isClient
-    ? [
-        {icon:'file-text', label:'Всего заказов', value:myProjects.length},
-        {icon:'unlock', label:'Открытых', value:myProjects.filter(p=>p.status === 'open').length},
-        {icon:'users', label:'Откликов', value:myProjects.reduce((s,p)=>s+(Number(p.applicantsCount)||0),0)},
-        {icon:'wallet', label:'Бюджет', value:formatMoney(myProjects.reduce((s,p)=>s+(Number(p.budget)||0),0))}
-      ]
-    : [
-        {icon:'trending-up', label:'Ранг', value:(u.rank ? '#'+u.rank : '—')},
-        {icon:'check-circle-2', label:'Заказов', value:u.completedProjects},
-        {icon:'star', label:'Рейтинг', value:Number(u.rating).toFixed(2)},
-        {icon:'wallet', label:'Заработано', value:formatMoney(u.earnings)}
-      ];
-  const statsEl = document.getElementById('profileStats');
-  if(statsEl) statsEl.innerHTML = statBoxes.map(s=>(
-    '<div class="stat-box"><i data-lucide="'+s.icon+'" class="icon"></i><div class="v mono">'+s.value+'</div><div class="l">'+s.label+'</div></div>'
-  )).join('');
-
-  if(isClient){
-    setText('profileOrdersCount', myProjects.length ? myProjects.length + ' ' + plural(myProjects.length, 'заказ', 'заказа', 'заказов') : '');
-    const ordersEl = document.getElementById('profileOrders');
-    if(ordersEl){
-      ordersEl.innerHTML = myProjects.length
-        ? myProjects.map(p=>(
-            '<article class="app-card">'+
-              '<div class="app-card-main">'+
-                '<div class="app-card-head">'+
-                  '<h3>'+esc(p.title)+'</h3>'+
-                  '<span class="app-status"><i data-lucide="circle-dot" class="icon"></i>'+(p.status === 'open' ? 'Открыт' : 'Закрыт')+'</span>'+
-                '</div>'+
-                '<div class="app-meta">'+
-                  '<span><i data-lucide="folder" class="icon"></i>'+esc(p.category)+'</span>'+
-                  '<span><i data-lucide="calendar" class="icon"></i>'+timeAgo(p.postedAt)+'</span>'+
-                  '<span><i data-lucide="clock" class="icon"></i>срок '+p.deadlineDays+' дн.</span>'+
-                  '<span><i data-lucide="users" class="icon"></i>'+p.applicantsCount+' '+plural(p.applicantsCount, 'отклик', 'отклика', 'откликов')+'</span>'+
-                '</div>'+
+  const ordersEl = document.getElementById('profileOrders');
+  setText('profileOrdersCount', myProjects.length ? myProjects.length + ' ' + plural(myProjects.length, 'проект', 'проекта', 'проектов') : '');
+  if(ordersEl){
+    ordersEl.innerHTML = myProjects.length
+      ? myProjects.map(p=>(
+          '<article class="app-card">'+
+            '<div class="app-card-main">'+
+              '<div class="app-card-head">'+
+                '<h3>'+esc(p.title)+'</h3>'+
+                '<span class="app-status"><i data-lucide="circle-dot" class="icon"></i>'+(p.status === 'open' ? 'Открыт' : 'Закрыт')+'</span>'+
               '</div>'+
-              '<div class="app-card-side">'+
-                '<span class="app-budget mono">'+formatMoney(p.budget)+'</span>'+
-                '<a class="btn btn-ghost btn-sm" href="projects.html">К заказам</a>'+
+              '<div class="app-meta">'+
+                '<span><i data-lucide="folder" class="icon"></i>'+esc(p.category)+'</span>'+
+                '<span><i data-lucide="calendar" class="icon"></i>'+timeAgo(p.postedAt)+'</span>'+
+                '<span><i data-lucide="clock" class="icon"></i>срок '+p.deadlineDays+' дн.</span>'+
+                '<span><i data-lucide="users" class="icon"></i>'+p.applicantsCount+' '+plural(p.applicantsCount, 'отклик', 'отклика', 'откликов')+'</span>'+
               '</div>'+
-            '</article>'
-          )).join('')
-        : '<div class="empty-state">'+
-            '<div class="empty-state-icon"><i data-lucide="file-text" class="icon"></i></div>'+
-            '<h3>Заказов пока нет</h3>'+
-            '<p>Опишите задачу, укажите бюджет и срок — специалисты откликнутся.</p>'+
-            '<button class="btn btn-primary" type="button" data-client-new-project><i data-lucide="plus" class="icon"></i>Разместить заказ</button>'+
-          '</div>';
-      ordersEl.querySelectorAll('[data-client-new-project]').forEach(btn=>{
-        btn.addEventListener('click', openProjectModal);
-      });
-    }
-  } else {
-    const skillList = u.skills || [];
-    const skillsEl = document.getElementById('profileSkills');
-    if(skillsEl){
-      if(skillList.length){
-        /* Пагинация: по 3 навыка на страницу, от высокого уровня к низкому */
-        const sorted = skillList.slice().sort((a, b)=>(Number(b.level)||0) - (Number(a.level)||0));
-        const pages = [];
-        for(let i=0;i<sorted.length;i+=3) pages.push(sorted.slice(i, i+3));
-        skillsEl.innerHTML = pages.map((page, i)=>(
-          '<div class="skill-page'+(i===0?' active':'')+'">'+page.map(sk=>{
-            const lvl = Math.max(1, Math.min(10, Math.round(Number(sk.level) || 1))); /* максимум 10 */
-            const tier = lvl; /* шкала навыка уже 1–10 — тир совпадает с уровнем */
-            return '<div class="skill-level">'+
-              '<div class="skill-ring fct-'+tier+'" style="--p:'+(lvl*10)+'%">'+
-                '<span class="skill-ring-num">'+lvl+'</span>'+
-              '</div>'+
-              '<span class="tag tag-primary skill-tag">'+esc(sk.name)+'</span>'+
-            '</div>';
-          }).join('')+'</div>'
-        )).join('');
-        const label = document.getElementById('skillsPageLabel');
-        if(label) label.textContent = '1 / '+pages.length;
-      } else {
-        skillsEl.innerHTML = '<p class="empty-note">Навыки не выбраны. <a href="services.html">Добавьте навыки и уровни</a>.</p>';
-        const label = document.getElementById('skillsPageLabel');
-        if(label) label.textContent = '';
-      }
-      icons();
-    }
-    setText('profileSkillsCount', skillList.length ? skillList.length + ' ' + plural(skillList.length, 'навык', 'навыка', 'навыков') : '');
-
-    const unlocked = u.unlockedAchievements || [];
-    const achEl = document.getElementById('profileAchievements');
-    if(achEl) achEl.innerHTML = achievements.map(a=>{
-      const ok = unlocked.includes(a.id);
-      return (
-        '<div class="ach-mini'+(ok?'':' locked')+'">'+
-          '<div class="ach-mini-icon"><i data-lucide="'+(ok?esc(a.icon):'lock')+'" class="icon"></i></div>'+
-          '<div><div class="ach-mini-name">'+esc(a.name)+'</div><div class="ach-mini-desc">'+esc(a.description)+'</div></div>'+
-        '</div>'
-      );
-    }).join('');
-    setText('profileAchievementsCount', unlocked.length + ' из ' + achievements.length);
-
-    setText('profileReviewsCount', u.reviewsCount + ' отзывов');
-    const reviewsEl = document.getElementById('profileReviews');
-    if(reviewsEl){
-      reviewsEl.innerHTML = reviews.length
-        ? reviews.map(r=>(
-            '<div class="review">'+
-              '<div class="review-head"><span class="review-author">'+esc(r.author)+'</span><span class="review-date">'+timeAgo(r.date)+'</span></div>'+
-              '<div class="review-project">'+esc(r.project)+'</div>'+
-              '<div class="review-stars">'+'<i data-lucide="star" class="icon"></i>'.repeat(r.rating)+'</div>'+
-              '<p class="review-text">'+esc(r.text)+'</p>'+
-            '</div>'
-          )).join('')
-        : '<p class="empty-note">Отзывов пока нет. Выполните первый заказ, чтобы получить отзыв.</p>';
-    }
+            '</div>'+
+            '<div class="app-card-side">'+
+              '<span class="app-budget mono">'+formatMoney(p.budget)+'</span>'+
+              '<a class="btn btn-ghost btn-sm" href="projects.html">К проектам</a>'+
+            '</div>'+
+          '</article>'
+        )).join('')
+      : '<div class="empty-state">'+
+          '<div class="empty-state-icon"><i data-lucide="file-text" class="icon"></i></div>'+
+          '<h3>Проектов пока нет</h3>'+
+          '<p>Опишите задачу, укажите бюджет и срок — пользователи откликнутся.</p>'+
+          '<button class="btn btn-primary" type="button" data-client-new-project><i data-lucide="plus" class="icon"></i>Создать проект</button>'+
+        '</div>';
+    ordersEl.querySelectorAll('[data-client-new-project]').forEach(btn=>{
+      btn.addEventListener('click', openProjectModal);
+    });
   }
 
   const actionsEl = document.getElementById('profileActions');
   if(actionsEl){
-    actionsEl.innerHTML = isClient
-      ? '<a href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Просмотреть список услуг</a>'+
-        '<a href="projects.html"><i data-lucide="file-text" class="icon"></i>Разместить заказ</a>'
-      : '<a href="projects.html"><i data-lucide="file-text" class="icon"></i>Просмотреть каталог заказов</a>'+
-        '<a href="applications.html"><i data-lucide="send" class="icon"></i>Мои отклики</a>'+
-        '<a href="services.html"><i data-lucide="briefcase" class="icon"></i>Мои услуги</a>';
+    actionsEl.innerHTML =
+      '<a href="projects.html"><i data-lucide="file-text" class="icon"></i>Просмотреть каталог проектов</a>'+
+      '<a href="applications.html"><i data-lucide="send" class="icon"></i>Мои отклики</a>'+
+      '<a href="services.html"><i data-lucide="briefcase" class="icon"></i>Мои услуги</a>'+
+      '<button class="btn btn-ghost btn-sm" type="button" id="profileNewProjectBtn"><i data-lucide="plus" class="icon"></i>Создать проект</button>';
+    const np = document.getElementById('profileNewProjectBtn');
+    if(np) np.addEventListener('click', ()=> openProjectModal());
+  }
+
+  const skillList = u.skills || [];
+  const skillsEl = document.getElementById('profileSkills');
+  if(skillsEl){
+    if(skillList.length){
+      const sorted = skillList.slice().sort((a, b)=>(Number(b.level)||0) - (Number(a.level)||0));
+      const pages = [];
+      for(let i=0;i<sorted.length;i+=4) pages.push(sorted.slice(i, i+4));
+      skillsEl.innerHTML = pages.map((page, i)=>(
+        '<div class="skill-page'+(i===0?' active':'')+'">'+page.map(sk=>{
+          const lvl = Math.max(1, Math.min(10, Math.round(Number(sk.level) || 1)));
+          const tier = lvl;
+          return '<div class="skill-level">'+
+            '<div class="skill-ring fct-'+tier+'" style="--p:'+(lvl*10)+'%">'+
+              '<span class="skill-ring-num">'+lvl+'</span>'+
+            '</div>'+
+            '<span class="tag tag-primary skill-tag">'+esc(sk.name)+'</span>'+
+          '</div>';
+        }).join('')+'</div>'
+      )).join('');
+      const label = document.getElementById('skillsPageLabel');
+      if(label) label.textContent = '1 / '+pages.length;
+    } else {
+      skillsEl.innerHTML = '<p class="empty-note">Направления не выбраны. <a href="services.html">Добавьте направления и уровни</a>.</p>';
+      const label = document.getElementById('skillsPageLabel');
+      if(label) label.textContent = '1 / 1';
+    }
+  }
+  setText('profileSkillsCount', skillList.length ? skillList.length + ' ' + plural(skillList.length, 'направление', 'направления', 'направлений') : '');
+
+  const unlocked = u.unlockedAchievements || [];
+  const achEl = document.getElementById('profileAchievements');
+  if(achEl) achEl.innerHTML = achievements.map(a=>{
+    const ok = unlocked.includes(a.id);
+    return (
+      '<div class="ach-mini'+(ok?'':' locked')+'">'+
+        '<div class="ach-mini-icon"><i data-lucide="'+(ok?esc(a.icon):'lock')+'" class="icon"></i></div>'+
+        '<div><div class="ach-mini-name">'+esc(a.name)+'</div><div class="ach-mini-desc">'+esc(a.description)+'</div></div>'+
+      '</div>'
+    );
+  }).join('');
+  setText('profileAchievementsCount', unlocked.length + ' из ' + achievements.length);
+
+  const reviewList = Array.isArray(u.reviews) ? u.reviews : (Array.isArray(reviews) ? reviews : []);
+  setText('profileReviewsRating', '★ ' + Number(u.rating || 0).toFixed(2));
+  setText('profileReviewsCount', u.reviewsCount + ' ' + plural(u.reviewsCount, 'отзыв', 'отзыва', 'отзывов'));
+  const reviewsEl = document.getElementById('profileReviews');
+  if(reviewsEl){
+    if(!reviewList.length){
+      reviewsEl.innerHTML = '<p class="empty-note">Отзывов пока нет.</p>';
+    } else {
+    reviewsEl.innerHTML = reviewList.map(r=>{
+      return (
+        '<div class="review">'+
+          '<div class="review-head"><span class="review-author">'+esc(r.author)+'</span><span class="review-date">'+timeAgo(r.date)+'</span></div>'+
+          '<div class="review-project">'+esc(r.project)+'</div>'+
+          '<div class="review-stars">'+'<i data-lucide="star" class="icon"></i>'.repeat(r.rating)+'</div>'+
+          '<p class="review-text">'+esc(r.text)+'</p>'+
+        '</div>'
+      );
+    }).join('')
+      ;
+    }
   }
 
   const online = document.querySelector('.online-dot');
   if(online) online.style.display = u.isOnline ? '' : 'none';
-
-  syncRoleSwitch();
 
   icons();
 }
@@ -1066,20 +1303,13 @@ function renderGuestPage(){
       .sort((a,b)=> new Date(b.postedAt) - new Date(a.postedAt))
       .slice(0,3);
     ordersEl.innerHTML = latest.map(p=>projectCardHTML(p, { guest })).join('');
-    if(!guest) bindProjectActions(ordersEl);
+    bindProjectActions(ordersEl);
   }
 
   if(specsEl){
     const top = [...specialists].sort((a,b)=>a.rank-b.rank).slice(0,3);
     specsEl.innerHTML = top.map(s=>specialistCardHTML(s, { guest })).join('');
-    specsEl.querySelectorAll('.spec-cta[data-sid]').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const s = specialists.find(x=>String(x.id) === btn.dataset.sid);
-        if(!s) return;
-        if(!requireAuth('Войдите, чтобы написать специалисту.')) return;
-        openMessageModal(s);
-      });
-    });
+    bindSpecialistCards(specsEl);
   }
   icons();
 }
@@ -1102,8 +1332,8 @@ function renderServiceOffers(){
       '<div class="empty-state" style="grid-column:1/-1">'+
         '<div class="empty-state-icon"><i data-lucide="briefcase" class="icon"></i></div>'+
         '<h3>Услуг пока нет</h3>'+
-        '<p>Попробуйте изменить фильтры или загляните в каталог заказов.</p>'+
-        '<a class="btn btn-primary" href="projects.html"><i data-lucide="file-text" class="icon"></i>К заказам</a>'+
+        '<p>Попробуйте изменить фильтры или загляните в каталог проектов.</p>'+
+        '<a class="btn btn-primary" href="projects.html"><i data-lucide="file-text" class="icon"></i>К проектам</a>'+
       '</div>';
     icons();
     return;
@@ -1112,7 +1342,7 @@ function renderServiceOffers(){
   grid.innerHTML = list.map(o=>(
     '<article class="offer-card frpg-glow-hover">'+
       '<div class="offer-top">'+
-        '<span class="tag tag-primary">Услуга</span>'+
+        '<span class="tag tag-primary">'+esc(o.category || 'Услуга')+'</span>'+
         '<span class="offer-price mono">'+formatMoney(o.price)+'</span>'+
       '</div>'+
       '<h3 class="offer-title">'+esc(o.title)+'</h3>'+
@@ -1154,7 +1384,7 @@ function renderServiceOffers(){
 }
 
 function initServiceFilters(){
-  const specSel = document.getElementById('serviceSpecFilter');
+  const categorySel = document.getElementById('serviceCategoryFilter');
   const tagSel = document.getElementById('serviceTagFilter');
   const searchInp = document.getElementById('serviceSearchFilter');
   const exactChk = document.getElementById('serviceExactFilter');
@@ -1162,28 +1392,24 @@ function initServiceFilters(){
   const dateSel = document.getElementById('serviceDateFilter');
   const sortSel = document.getElementById('serviceSortFilter');
   const resetBtn = document.getElementById('resetServiceFilters');
-  if(!specSel || !tagSel || !searchInp || !exactChk || !priceSel || !dateSel || !sortSel || !resetBtn) return;
+  if(!categorySel || !tagSel || !searchInp || !exactChk || !priceSel || !dateSel || !sortSel || !resetBtn) return;
 
-  // Уникальные специализации и теги из каталога услуг
-  const specs = new Set();
+  // Категории и теги — из единой геймдев-таксономии, как в форме услуги
+  const categoryOptions = ['<option value="">Все категории</option>'] +
+    (categories || []).map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
   const tags = new Set();
-  serviceOffers.forEach(o=>{
-    if(o.specialization) specs.add(o.specialization);
-    (o.tags || []).forEach(t=>tags.add(t));
-  });
-  const specOptions = ['<option value="">Все специализации</option>'] +
-    [...specs].sort().map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
+  (tagCatalog || []).forEach(group=> (group.tags || []).forEach(t=>tags.add(t)));
   const tagOptions = ['<option value="">Все теги</option>'] +
-    [...tags].sort().map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
-  specSel.innerHTML = specOptions;
+    [...tags].sort((a,b)=>a.localeCompare(b,'ru')).map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
+  categorySel.innerHTML = categoryOptions;
   tagSel.innerHTML = tagOptions;
-  specSel.value = serviceFilters.spec;
+  categorySel.value = serviceFilters.category;
   tagSel.value = serviceFilters.tags;
   searchInp.value = serviceFilters.search;
   exactChk.checked = serviceFilters.exact;
 
   const apply = ()=>{
-    serviceFilters.spec = specSel.value;
+    serviceFilters.category = categorySel.value;
     serviceFilters.tags = tagSel.value;
     serviceFilters.search = searchInp.value;
     serviceFilters.exact = exactChk.checked;
@@ -1192,7 +1418,7 @@ function initServiceFilters(){
     serviceFilters.sort = sortSel.value;
     renderServiceOffers();
   };
-  specSel.addEventListener('change', apply);
+  categorySel.addEventListener('change', apply);
   tagSel.addEventListener('change', apply);
   searchInp.addEventListener('input', apply);
   exactChk.addEventListener('change', apply);
@@ -1200,17 +1426,17 @@ function initServiceFilters(){
   dateSel.addEventListener('change', apply);
   sortSel.addEventListener('change', apply);
   resetBtn.addEventListener('click', ()=>{
-    serviceFilters = { spec: '', price: '', date: '', sort: 'new', search: '', exact: false, tags: '' };
-    specSel.value = ''; tagSel.value = ''; searchInp.value = ''; exactChk.checked = false;
+    serviceFilters = { category: '', price: '', date: '', sort: 'new', search: '', exact: false, tags: '' };
+    categorySel.value = ''; tagSel.value = ''; searchInp.value = ''; exactChk.checked = false;
     priceSel.value = ''; dateSel.value = ''; sortSel.value = 'new';
     renderServiceOffers();
   });
 }
 
 function updateServiceFilterSpecs(){
-  const specSel = document.getElementById('serviceSpecFilter');
-  if(!specSel) return;
-  specSel.value = serviceFilters.spec;
+  const categorySel = document.getElementById('serviceCategoryFilter');
+  if(!categorySel) return;
+  categorySel.value = serviceFilters.category;
   const tagSel = document.getElementById('serviceTagFilter');
   if(tagSel) tagSel.value = serviceFilters.tags;
   const searchInp = document.getElementById('serviceSearchFilter');
@@ -1222,9 +1448,9 @@ function updateServiceFilterSpecs(){
 function filterAndSortServices(){
   let list = [...serviceOffers];
 
-  // Специализация
-  if(serviceFilters.spec){
-    list = list.filter(o=> o.specialization === serviceFilters.spec);
+  // Категория
+  if(serviceFilters.category){
+    list = list.filter(o=> o.category === serviceFilters.category);
   }
 
   // Теги
@@ -1280,7 +1506,7 @@ function renderRegisterPage(){
   if(!statsEl) return;
   const items = [
     {label:'Специалистов', value: fmt(platformStats.totalSpecialists), icon:'users'},
-    {label:'Заказов', value: fmt(platformStats.activeProjects), icon:'file-text'}
+    {label:'Проектов', value: fmt(platformStats.activeProjects), icon:'file-text'}
   ];
   statsEl.innerHTML = items.map(s=>(
     '<div class="stat-box"><i data-lucide="'+s.icon+'" class="icon"></i><div class="v mono">'+s.value+'</div><div class="l">'+s.label+'</div></div>'
@@ -1305,7 +1531,7 @@ function applicationCardHTML(a){
       '</div>'+
       '<div class="app-card-side">'+
         '<span class="app-budget mono">'+formatMoney(a.budget)+'</span>'+
-        '<a class="btn btn-ghost btn-sm" href="projects.html">К заказам</a>'+
+        '<a class="btn btn-ghost btn-sm" href="projects.html">К проектам</a>'+
       '</div>'+
     '</article>'
   );
@@ -1322,7 +1548,7 @@ function renderApplicationsPage(){
         '<div class="empty-state-icon"><i data-lucide="send" class="icon"></i></div>'+
         '<h3>Откликов пока нет</h3>'+
         '<p>Найдите подходящий заказ и откликнитесь — он появится здесь.</p>'+
-        '<a class="btn btn-primary" href="projects.html"><i data-lucide="file-text" class="icon"></i>Просмотреть каталог заказов</a>'+
+        '<a class="btn btn-primary" href="projects.html"><i data-lucide="file-text" class="icon"></i>Просмотреть каталог проектов</a>'+
       '</div>';
   icons();
 }
@@ -1337,7 +1563,9 @@ function serviceCardHTML(s){
           '<i data-lucide="trash-2" class="icon"></i>'+
         '</button>'+
       '</div>'+
+      (s.category ? '<span class="tag tag-primary">'+esc(s.category)+'</span>' : '')+
       '<p class="service-desc">'+esc(s.description)+'</p>'+
+      (s.tags && s.tags.length ? '<div class="offer-tags">'+s.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>' : '')+
       '<div class="service-meta">'+
         '<span class="service-price mono">'+formatMoney(s.price)+'</span>'+
         '<span class="service-days"><i data-lucide="clock" class="icon"></i>'+s.deliveryDays+' дн.</span>'+
@@ -1373,11 +1601,11 @@ function renderSkillEditor(){
     return '<label class="skill-editor-row">'+
       '<input type="checkbox" name="skill" value="'+esc(sk.id)+'"'+(checked?' checked':'')+' />'+
       '<span class="skill-editor-name">'+esc(sk.name)+'</span>'+
-      '<input type="number" class="skill-level-input" min="1" max="10" step="1" value="'+lvl+'"'+(checked?'':' disabled')+' aria-label="Уровень навыка '+esc(sk.name)+'" />'+
+      '<input type="number" class="skill-level-input" min="1" max="10" step="1" value="'+lvl+'"'+(checked?'':' disabled')+' aria-label="Уровень направления '+esc(sk.name)+'" />'+
     '</label>';
   }).join('');
   const counter = document.getElementById('skillEditorCount');
-  if(counter) counter.textContent = mine.size + ' из 12';
+  if(counter) counter.textContent = mine.size + ' из ' + skills.length;
   box.querySelectorAll('.skill-editor-row input[type="checkbox"]').forEach(cb=>{
     cb.addEventListener('change', ()=>{
       const row = cb.closest('.skill-editor-row');
@@ -1385,7 +1613,7 @@ function renderSkillEditor(){
       levelInput.disabled = !cb.checked;
       if(!cb.checked) levelInput.value = 1;
       const picked = box.querySelectorAll('input[type="checkbox"]:checked').length;
-      if(counter) counter.textContent = picked + ' из 12';
+      if(counter) counter.textContent = picked + ' из ' + skills.length;
     });
   });
   icons();
@@ -1396,6 +1624,7 @@ function renderAll(){
   renderProfile();
   renderCategories();
   renderProjects();
+  renderOrders();
   renderSpecialists();
   renderAchievements();
   renderProfilePage();
@@ -1510,32 +1739,79 @@ function openMessageModal(specialist){
   });
 }
 
+/* Один тег показываем только в одной группе, чтобы списки фильтра и формы совпадали */
+function uniqueTagGroups(){
+  const seen = new Set();
+  return (tagCatalog || []).map(group=>{
+    const tags = (group.tags || []).filter(tag=>{
+      if(seen.has(tag)) return false;
+      seen.add(tag);
+      return true;
+    });
+    return { category: group.category, tags };
+  }).filter(group=>group.tags.length);
+}
+
 function openProjectModal(){
   const catOptions = categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
-  const difficultyOptions = [1,2,3,4,5].map(n=>'<option value="'+n+'"'+(n===3?' selected':'')+'>'+n+' — '+['очень просто','просто','средне','сложно','очень сложно'][n-1]+'</option>').join('');
+  const roleOptions = projectRoles.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('');
+  const tagGroups = uniqueTagGroups().map(group=>(
+    '<div class="tag-group">'+
+      '<div class="tag-group-name">'+esc(group.category)+'</div>'+
+      '<div class="tag-chips">'+
+        (group.tags || []).map(tag=>'<label class="tag-check"><input type="checkbox" value="'+esc(tag)+'" /><span>'+esc(tag)+'</span></label>').join('')+
+      '</div>'+
+    '</div>'
+  )).join('');
+
+  const selectedTags = new Set();
+  const invites = [];
+
   openModal({
-    title: 'Разместить заказ',
-    subtitle: 'Заказ появится в каталоге и в вашем профиле.',
-    submitText: 'Опубликовать заказ',
+    title: 'Новый проект',
+    subtitle: 'Опишите задачу, выберите доступ и соберите команду.',
+    submitText: 'Опубликовать проект',
     wide: true,
     body:
       '<div class="modal-grid">'+
-        '<label class="field modal-field-full"><span class="field-label">Название заказа</span>'+
-          '<input name="title" maxlength="120" placeholder="Например: Доработать лендинг" required /></label>'+
+        '<label class="field modal-field-full"><span class="field-label">Название проекта</span>'+
+          '<input name="title" maxlength="120" placeholder="Например: Собрать игровой прототип на Unity" required /></label>'+
         '<label class="field"><span class="field-label">Категория</span>'+
           '<select name="category">'+catOptions+'</select></label>'+
         '<label class="field"><span class="field-label">Бюджет, ₽</span>'+
-          '<input name="budget" type="number" min="1000" max="100000000" step="1000" placeholder="50000" required /></label>'+
+          '<input name="budget" type="number" min="100" max="10000000" step="500" placeholder="50000" required /></label>'+
         '<label class="field"><span class="field-label">Срок, дней</span>'+
           '<input name="deadlineDays" type="number" min="1" max="365" placeholder="14" required /></label>'+
-        '<label class="field"><span class="field-label">Сложность</span>'+
-          '<select name="difficulty">'+difficultyOptions+'</select></label>'+
-        '<label class="field modal-field-full"><span class="field-label">Навыки (через запятую)</span>'+
-          '<input name="tags" maxlength="160" placeholder="React, TypeScript" /></label>'+
+        '<div class="field modal-field-full"><span class="field-label">Доступ к проекту</span>'+
+          '<div class="visibility-options">'+
+            '<label class="visibility-option">'+
+              '<input type="radio" name="visibility" value="public" checked />'+
+              '<span class="vis-icon"><i data-lucide="globe" class="icon"></i></span>'+
+              '<span><strong>Публичный</strong><small>Виден всем в каталоге, откликнуться может любой пользователь.</small></span>'+
+            '</label>'+
+            '<label class="visibility-option">'+
+              '<input type="radio" name="visibility" value="private" />'+
+              '<span class="vis-icon"><i data-lucide="lock" class="icon"></i></span>'+
+              '<span><strong>Закрытый</strong><small>Виден только вам и приглашённым участникам.</small></span>'+
+            '</label>'+
+          '</div>'+
+        '</div>'+
+        '<div class="field modal-field-full"><span class="field-label">Теги по категориям</span>'+
+          '<div class="tag-picker" id="modalTagPicker">'+tagGroups+'</div>'+
+          '<p class="modal-hint">Отметьте подходящие технологии и направления — до 8 тегов.</p>'+
+        '</div>'+
         '<label class="field modal-field-full"><span class="field-label">Описание</span>'+
           '<textarea name="description" rows="5" maxlength="1200" placeholder="Что нужно сделать, какие требования и ожидания..." required></textarea></label>'+
-      '</div>'+
-      '<p class="modal-hint">Требуемый уровень рассчитывается автоматически: сложность × 10.</p>',
+        '<div class="field modal-field-full"><span class="field-label">Пригласить участников</span>'+
+          '<div class="invite-controls">'+
+            '<input id="modalInviteNickname" maxlength="21" placeholder="@nickname" aria-label="Ник участника" />'+
+            '<select id="modalInviteRole" aria-label="Роль участника">'+roleOptions+'</select>'+
+            '<button class="btn btn-ghost btn-sm" id="modalInviteAdd" type="button">Добавить</button>'+
+          '</div>'+
+          '<div class="invite-list" id="modalInviteList"></div>'+
+          '<p class="modal-hint">Участники получат доступ к проекту и общему чату. Управлять ролями можно на странице проекта.</p>'+
+        '</div>'+
+      '</div>',
     onSubmit: async (fd)=>{
       const payload = {
         title: formValue(fd, 'title'),
@@ -1543,8 +1819,9 @@ function openProjectModal(){
         category: formValue(fd, 'category'),
         budget: Number(formValue(fd, 'budget')),
         deadlineDays: Number(formValue(fd, 'deadlineDays')),
-        difficulty: Number(formValue(fd, 'difficulty')),
-        tags: formValue(fd, 'tags').split(',').map(t=>t.trim()).filter(Boolean)
+        visibility: formValue(fd, 'visibility') === 'private' ? 'private' : 'public',
+        tags: [...selectedTags],
+        members: invites.map(x=>({ nickname: x.nickname, role: x.role }))
       };
       if(payload.title.length < 5) throw new Error('Название — минимум 5 символов.');
       if(payload.description.length < 20) throw new Error('Описание — минимум 20 символов.');
@@ -1552,32 +1829,136 @@ function openProjectModal(){
       if(!Number.isFinite(payload.deadlineDays) || payload.deadlineDays < 1) throw new Error('Укажите срок в днях.');
 
       if(!API_MODE){
+        const owner = currentUser ? currentUser : null;
+        const members = [];
+        if(owner){
+          members.push({
+            id: String(owner.id), name: owner.name, handle: owner.handle,
+            specialization: owner.specialization, avatarInitials: owner.avatarInitials,
+            grad: owner.grad, role: 'Владелец'
+          });
+        }
+        invites.forEach(inv=>{
+          const spec = specialists.find(s=>String(s.handle || '').replace(/^@/, '').toLowerCase() === inv.nickname);
+          if(spec && (!owner || String(spec.id) !== String(owner.id))){
+            members.push({
+              id: String(spec.id), name: spec.name, handle: spec.handle,
+              specialization: spec.specialization, avatarInitials: spec.avatarInitials,
+              grad: spec.grad, role: inv.role
+            });
+          }
+        });
         projects.unshift({
           id:'p'+Date.now(), title:payload.title, description:payload.description,
-          clientName:currentUser ? currentUser.name : 'Вы',
-          category:payload.category, budget:payload.budget, difficulty:payload.difficulty,
+          clientName:owner ? owner.name : 'Вы',
+          category:payload.category, budget:payload.budget,
           applicantsCount:0, deadlineDays:payload.deadlineDays,
           tags:payload.tags, postedAt:new Date().toISOString(),
-          requiredLevel:payload.difficulty*10,
-          isMine: !!(currentUser && currentUser.role === 'client')
+          visibility:payload.visibility, members, membersCount:members.length,
+          isMine:!!owner, isMember:!!owner, canChat:!!owner, myRole: owner ? 'Владелец' : null,
+          author: owner
         });
         platformStats.activeProjects += 1;
         renderProjects();
         renderGuestPage();
         renderStats();
-        toast('Заказ опубликован', '«'+payload.title+'» появился в каталоге.');
+        toast('Проект опубликован', '«'+payload.title+'» появился в каталоге.');
         return;
       }
 
-      await api('/api/projects', { method:'POST', body:payload });
-      toast('Заказ опубликован', '«'+payload.title+'» появился в каталоге.');
+      const res = await api('/api/projects', { method:'POST', body:payload });
+      toast('Проект опубликован', '«'+payload.title+'» готов — приглашайте команду и общайтесь в чате.');
+      if(res && res.id){
+        location.href = 'project.html?id=' + encodeURIComponent(res.id);
+        return;
+      }
       await refreshData();
     }
   });
+
+  const root = document.getElementById('modalRoot');
+  if(!root) return;
+  const form = root.querySelector('.modal-form');
+  if(!form) return;
+
+  // Теги
+  form.querySelectorAll('#modalTagPicker .tag-check input').forEach(input=>{
+    input.addEventListener('change', ()=>{
+      if(input.checked){
+        if(selectedTags.size >= 8 && !selectedTags.has(input.value)){
+          input.checked = false;
+          toast('Слишком много тегов', 'Можно выбрать не больше 8 тегов.', 'info');
+          return;
+        }
+        selectedTags.add(input.value);
+      } else {
+        selectedTags.delete(input.value);
+      }
+    });
+  });
+
+  // Приглашения
+  const nickInput = form.querySelector('#modalInviteNickname');
+  const roleSelect = form.querySelector('#modalInviteRole');
+  const addBtn = form.querySelector('#modalInviteAdd');
+  const listEl = form.querySelector('#modalInviteList');
+
+  const renderInvites = ()=>{
+    if(!listEl) return;
+    listEl.innerHTML = invites.map((inv, idx)=>(
+      '<span class="invite-chip">@'+esc(inv.nickname)+' · '+esc(inv.role)+
+        '<button type="button" data-invite-remove="'+idx+'" aria-label="Убрать"><i data-lucide="x" class="icon" style="width:.875rem;height:.875rem"></i></button>'+
+      '</span>'
+    )).join('');
+    listEl.querySelectorAll('[data-invite-remove]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        invites.splice(Number(btn.getAttribute('data-invite-remove')), 1);
+        renderInvites();
+      });
+    });
+    icons();
+  };
+
+  const addInvite = ()=>{
+    if(!nickInput) return;
+    const nickname = nickInput.value.trim().replace(/^@+/, '').toLowerCase();
+    if(!nickname) return;
+    if(!/^[a-z0-9][a-z0-9._-]{2,19}$/.test(nickname)){
+      toast('Некорректный ник', 'Ник — от 3 до 20 символов: латиница, цифры, точка, дефис.', 'error');
+      return;
+    }
+    if(invites.some(x=>x.nickname === nickname)){
+      toast('Уже добавлен', '@'+nickname+' уже в списке приглашённых.', 'info');
+      return;
+    }
+    invites.push({ nickname, role: roleSelect ? roleSelect.value : 'Участник' });
+    nickInput.value = '';
+    renderInvites();
+  };
+
+  if(addBtn) addBtn.addEventListener('click', addInvite);
+  if(nickInput){
+    nickInput.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ e.preventDefault(); addInvite(); }
+    });
+  }
+  renderInvites();
 }
 
 function openServiceModal(){
   if(!requireAuth('Войдите, чтобы добавить услугу.')) return;
+
+  const catOptions = categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  const tagGroups = uniqueTagGroups().map(group=>(
+    '<div class="tag-group">'+
+      '<div class="tag-group-name">'+esc(group.category)+'</div>'+
+      '<div class="tag-chips">'+
+        (group.tags || []).map(tag=>'<label class="tag-check"><input type="checkbox" value="'+esc(tag)+'" /><span>'+esc(tag)+'</span></label>').join('')+
+      '</div>'+
+    '</div>'
+  )).join('');
+  const selectedTags = new Set();
+
   openModal({
     title: 'Новая услуга',
     subtitle: 'Услуга появится на странице «Мои услуги».',
@@ -1586,11 +1967,17 @@ function openServiceModal(){
     body:
       '<div class="modal-grid">'+
         '<label class="field modal-field-full"><span class="field-label">Название</span>'+
-          '<input name="title" maxlength="100" placeholder="Лендинг под ключ" required /></label>'+
+          '<input name="title" maxlength="100" placeholder="Игровой прототип на Unity" required /></label>'+
+        '<label class="field"><span class="field-label">Категория</span>'+
+          '<select name="category">'+catOptions+'</select></label>'+
         '<label class="field"><span class="field-label">Цена, ₽</span>'+
           '<input name="price" type="number" min="500" step="500" placeholder="65000" required /></label>'+
         '<label class="field"><span class="field-label">Срок, дней</span>'+
           '<input name="deliveryDays" type="number" min="1" max="365" placeholder="10" required /></label>'+
+        '<div class="field modal-field-full"><span class="field-label">Теги по категориям</span>'+
+          '<div class="tag-picker" id="serviceTagPicker">'+tagGroups+'</div>'+
+          '<p class="modal-hint">Отметьте подходящие технологии и направления — до 8 тегов.</p>'+
+        '</div>'+
         '<label class="field modal-field-full"><span class="field-label">Описание</span>'+
           '<textarea name="description" rows="4" maxlength="600" placeholder="Что входит в услугу, что получит заказчик" required></textarea></label>'+
       '</div>',
@@ -1598,11 +1985,14 @@ function openServiceModal(){
       const payload = {
         title: formValue(fd, 'title'),
         description: formValue(fd, 'description'),
+        category: formValue(fd, 'category'),
         price: Number(formValue(fd, 'price')),
-        deliveryDays: Number(formValue(fd, 'deliveryDays'))
+        deliveryDays: Number(formValue(fd, 'deliveryDays')),
+        tags: [...selectedTags]
       };
       if(payload.title.length < 5) throw new Error('Название — минимум 5 символов.');
       if(payload.description.length < 10) throw new Error('Описание — минимум 10 символов.');
+      if(!payload.category) throw new Error('Выберите категорию услуги.');
       if(!Number.isFinite(payload.price) || payload.price < 50) throw new Error('Цена — минимум 50 ₽.');
       if(!Number.isFinite(payload.deliveryDays) || payload.deliveryDays < 1) throw new Error('Срок — минимум 1 день.');
 
@@ -1617,6 +2007,24 @@ function openServiceModal(){
       renderServicesPage();
       toast('Услуга добавлена', '«'+payload.title+'» появилась в списке.');
     }
+  });
+
+  const root = document.getElementById('modalRoot');
+  const form = root ? root.querySelector('.modal-form') : null;
+  if(!form) return;
+  form.querySelectorAll('#serviceTagPicker .tag-check input').forEach(input=>{
+    input.addEventListener('change', ()=>{
+      if(input.checked){
+        if(selectedTags.size >= 8 && !selectedTags.has(input.value)){
+          input.checked = false;
+          toast('Слишком много тегов', 'Можно выбрать не больше 8 тегов.', 'info');
+          return;
+        }
+        selectedTags.add(input.value);
+      } else {
+        selectedTags.delete(input.value);
+      }
+    });
   });
 }
 
@@ -1654,8 +2062,8 @@ async function saveSkillLevels(){
     const level = Math.max(1, Math.min(10, Number(levelInput.value) || 1));
     chosen.push({ id: cb.value, level });
   });
-  if(chosen.length > 12){
-    toast('Слишком много навыков', 'Выберите не больше 12 навыков.', 'error');
+  if(chosen.length > skills.length){
+    toast('Слишком много направлений', 'Выберите не больше ' + skills.length + ' направлений.', 'error');
     return;
   }
 
@@ -1666,7 +2074,7 @@ async function saveSkillLevels(){
     });
     renderProfilePage();
     renderSkillEditor();
-    toast('Навыки обновлены', 'Демо-режим: изменения не сохранятся.', 'info');
+    toast('Направления обновлены', 'Демо-режим: изменения не сохранятся.', 'info');
     return;
   }
 
@@ -1675,7 +2083,7 @@ async function saveSkillLevels(){
   try {
     const res = await api('/api/me', { method:'PATCH', body:{ skills: chosen } });
     if(res && res.user) currentUser = res.user;
-    toast('Навыки сохранены', chosen.length ? 'Уровни обновлены в профиле.' : 'Список навыков очищен.');
+    toast('Направления сохранены', chosen.length ? 'Уровни обновлены в профиле.' : 'Список направлений очищен.');
     renderProfilePage();
     renderSkillEditor();
   } catch (err) {
@@ -1877,14 +2285,12 @@ function setupRegisterForm(){
       return;
     }
 
-    const roleInput = form.querySelector('input[name="role"]:checked');
-    const role = roleInput ? roleInput.value : 'specialist';
     const label = submit ? submit.innerHTML : '';
 
     if(API_MODE){
       if(submit){ submit.disabled = true; submit.textContent = 'Создаём аккаунт...'; }
       try {
-        const data = await api('/api/register', { method:'POST', body:{ firstName, lastName, nickname, email, password, role, terms:true } });
+        const data = await api('/api/register', { method:'POST', body:{ firstName, lastName, nickname, email, password, terms:true } });
         applyBootstrap(data);
         applyAuthUI();
         renderAll();
@@ -1905,9 +2311,7 @@ function setupRegisterForm(){
     }
 
     if(successText){
-      successText.textContent = role === 'client'
-        ? 'Добро пожаловать, ' + firstName + '! Теперь можно размещать заказы и искать специалистов.'
-        : 'Добро пожаловать, ' + firstName + '! Теперь можно откликаться на заказы и расти в уровне.';
+      successText.textContent = 'Добро пожаловать, ' + firstName + '! Теперь можно размещать заказы, откликаться и расти в уровне.';
     }
     const formBlock = document.getElementById('authFormBlock');
     if(formBlock) formBlock.classList.add('hidden');
@@ -1932,7 +2336,6 @@ function setupLoginForm(){
   const errorBox = document.getElementById('loginError');
   const submit = document.getElementById('loginSubmit');
   const demoBtn = document.getElementById('demoLoginBtn');
-  const demoClientBtn = document.getElementById('demoClientLoginBtn');
 
   const fillDemo = (email, password)=>{
     emailInput.value = email;
@@ -1972,12 +2375,6 @@ function setupLoginForm(){
   if(demoBtn){
     demoBtn.addEventListener('click', ()=>{
       fillDemo('demo@freelancerpg.ru', 'demo1234');
-    });
-  }
-
-  if(demoClientBtn){
-    demoClientBtn.addEventListener('click', ()=>{
-      fillDemo('client@freelancerpg.ru', 'client1234');
     });
   }
 
@@ -2108,13 +2505,19 @@ function setupNav(){
 
   const openProject = ()=>{
     if(mobileMenu) mobileMenu.classList.remove('open');
-    if(!requireAuth('Войдите, чтобы разместить заказ.')) return;
+    if(!requireAuth('Войдите, чтобы создать проект.')) return;
     openProjectModal();
   };
   const newProject = document.getElementById('newProjectBtn');
   if(newProject) newProject.addEventListener('click', openProject);
   const newProjectMobile = document.getElementById('newProjectBtnMobile');
   if(newProjectMobile) newProjectMobile.addEventListener('click', openProject);
+
+  const newOrderBtn = document.getElementById('newOrderBtn');
+  if(newOrderBtn) newOrderBtn.addEventListener('click', ()=>{
+    if(!requireAuth('Войдите, чтобы создать заказ.')) return;
+    openOrderModal();
+  });
 
   const shareProfileBtn = document.getElementById('shareProfileBtn');
   if(shareProfileBtn) shareProfileBtn.addEventListener('click', ()=>{
@@ -2138,17 +2541,26 @@ async function route(){
     const params = new URLSearchParams(location.search);
     const id = params.get('id');
     if(!id){
-      toast('Заказ не указан', '', 'error');
+      toast('Проект не указан', '', 'error');
       location.href = 'projects.html';
       return;
     }
     try {
       const project = await api(`/api/project?id=${id}`);
       renderProjectPage(project);
-      const apps = await api(`/api/project/applications?projectId=${id}`);
-      renderProjectApplications(apps.applications || []);
+      if(project.isMine){
+        const apps = await api(`/api/project/applications?projectId=${id}`);
+        renderProjectApplications(apps.applications || []);
+      }
     } catch (e){
-      toast('Не удалось загрузить заказ', e.message, 'error');
+      if(e.status === 403){
+        const page = document.getElementById('projectPage');
+        if(page){
+          page.innerHTML = '<div class="empty-state"><h3>Закрытый проект</h3><p>Доступ к этому проекту есть только у автора и приглашённых участников.</p><a class="btn btn-primary" href="projects.html">Вернуться к проектам</a></div>';
+        }
+      } else {
+        toast('Не удалось загрузить проект', e.message, 'error');
+      }
     }
     return;
   }
@@ -2191,13 +2603,24 @@ function renderProjectPage(p){
   const el = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent = v; };
   el('projectTitle', p.title);
   el('projectDescription', p.description || 'Без описания.');
-  el('projectMeta', `${p.category} · ${p.deadlineDays} дн. · сложность ${p.difficulty}`);
+  el('projectMeta', `${p.category} · ${p.deadlineDays} дн. · награда ${fmt(p.xpReward || 0)} XP`);
   el('projectBudget', formatMoney(p.budget));
   el('projectDeadline', `${p.deadlineDays} дн.`);
-  el('projectLevel', `ур. ${p.requiredLevel}`);
   el('projectApplicants', p.applicantsCount);
+  el('projectMembersCount', (p.members || []).length);
   el('projectStatus', p.status === 'open' ? 'Открыт' : (p.status === 'closed' ? 'Закрыт' : 'Завершён'));
   el('projectClient', p.clientName ? p.clientName : '—');
+
+  const badges = document.getElementById('projectBadges');
+  if(badges){
+    const parts = [];
+    parts.push(p.visibility === 'private'
+      ? '<span class="tag tag-private"><i data-lucide="lock" class="icon"></i>Закрытый проект</span>'
+      : '<span class="tag tag-public"><i data-lucide="globe" class="icon"></i>Публичный проект</span>');
+    parts.push('<span class="tag">'+esc(p.category)+'</span>');
+    if(p.myRole) parts.push('<span class="tag">Ваша роль: '+esc(p.myRole)+'</span>');
+    badges.innerHTML = parts.join('');
+  }
 
   const tagsEl = document.getElementById('projectTags');
   if(tagsEl) tagsEl.innerHTML = (p.tags || []).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
@@ -2208,28 +2631,308 @@ function renderProjectPage(p){
 
   if(applyBtn){
     const guest = !currentUser;
-    applyBtn.disabled = guest;
+    const joined = !guest && (p.isMine || p.isMember);
+    applyBtn.style.display = '';
+    applyBtn.disabled = guest || joined || p.status !== 'open';
     applyBtn.onclick = ()=>{
       if(guest){ location.href = loginUrl('project.html?id=' + p.id); return; }
       applyToProject(p, applyBtn);
     };
-    if(currentUser && currentUser.role === 'client' && p.author && String(p.author.id) === String(currentUser.id)){
+    if(joined || p.status !== 'open'){
       applyBtn.style.display = 'none';
     }
   }
 
-  if(clientLink && p.author){
-    clientLink.href = `messages.html?with=${p.author.id}`;
-    clientLink.style.display = currentUser ? '' : 'none';
+  const actions = document.getElementById('projectActions');
+  if(actions){
+    let completeBtn = document.getElementById('projectCompleteBtn');
+    if(!completeBtn){
+      completeBtn = document.createElement('button');
+      completeBtn.id = 'projectCompleteBtn';
+      completeBtn.type = 'button';
+      completeBtn.className = 'btn btn-ghost btn-lg';
+      completeBtn.innerHTML = '<i data-lucide="check-check" class="icon" style="width:1.25rem;height:1.25rem"></i>Завершить проект';
+      actions.appendChild(completeBtn);
+    }
+    if(currentUser && p.isMine && p.status === 'open'){
+      completeBtn.style.display = '';
+      completeBtn.disabled = false;
+      completeBtn.onclick = ()=>completeProject(p, completeBtn);
+    } else {
+      completeBtn.style.display = 'none';
+    }
+  }
+
+  if(clientLink){
+    if(p.author && (!currentUser || String(p.author.id) !== String(currentUser.id))){
+      clientLink.href = `messages.html?with=${p.author.id}`;
+      clientLink.style.display = currentUser ? '' : 'none';
+    } else {
+      clientLink.style.display = 'none';
+    }
   }
 
   if(appSection){
-    if(currentUser && currentUser.role === 'client' && p.author && String(p.author.id) === String(currentUser.id)){
+    if(currentUser && p.isMine){
       appSection.classList.remove('hidden');
     } else {
       appSection.classList.add('hidden');
     }
   }
+
+  renderProjectMembers(p);
+  setupProjectChat(p);
+
+  icons();
+}
+
+async function completeProject(p, btn){
+  if(!currentUser) return;
+  if(btn) btn.disabled = true;
+  try {
+    const res = await api(`/api/project/${encodeURIComponent(p.id)}`, { method:'PATCH', body:{ status:'completed' } });
+    const mine = (res.rewards || []).find(r=>String(r.userId) === String(currentUser.id));
+    p.status = 'completed';
+    const statusEl = document.getElementById('projectStatus');
+    if(statusEl) statusEl.textContent = 'Завершён';
+    if(btn) btn.style.display = 'none';
+
+    if(mine){
+      toast('Проект завершён', '+' + fmt(mine.xpGained) + ' XP' + (mine.levelUps ? ' · новый уровень ' + mine.level : ''));
+    } else {
+      toast('Проект завершён', 'Опыт начислен участникам проекта.');
+    }
+    await refreshData();
+  } catch(e){
+    if(btn) btn.disabled = false;
+    toast('Не удалось завершить проект', e.message, 'error');
+  }
+}
+
+function renderProjectMembers(p){
+  const list = document.getElementById('projectMembersList');
+  const countBadge = document.getElementById('projectMembersCountBadge');
+  const inviteBuilder = document.getElementById('projectInviteBuilder');
+  const isOwner = !!p.isMine;
+  const members = p.members || [];
+
+  if(countBadge) countBadge.textContent = members.length + ' ' + plural(members.length, 'участник', 'участника', 'участников');
+
+  if(list){
+    if(!members.length){
+      list.innerHTML = '<div class="project-chat-empty">У проекта пока нет участников.</div>';
+    } else {
+      list.innerHTML = members.map(m=>{
+        const ownerRole = m.role === 'Владелец' || (p.author && String(m.id) === String(p.author.id));
+        let controls = '';
+        if(isOwner && !ownerRole){
+          const options = projectRoles.map(r=>'<option value="'+esc(r)+'"'+(r===m.role?' selected':'')+'>'+esc(r)+'</option>').join('');
+          controls = '<select class="member-role-select" data-member-role="'+esc(m.id)+'" aria-label="Роль участника">'+options+'</select>'+
+            '<button class="member-remove" type="button" data-member-remove="'+esc(m.id)+'" title="Удалить участника" aria-label="Удалить участника"><i data-lucide="user-minus" class="icon"></i></button>';
+        }
+        return '<div class="project-member">'+
+          '<div class="project-member-avatar '+esc(m.grad || 'grad-1')+'">'+esc(m.avatarInitials || 'U')+'</div>'+
+          '<div class="project-member-main">'+
+            '<div class="project-member-name">'+esc(m.name)+
+              (ownerRole ? '<span class="member-role-badge owner">Владелец</span>' : '<span class="member-role-badge">'+esc(m.role)+'</span>')+
+            '</div>'+
+            '<div class="project-member-handle">'+esc(m.handle || '')+(m.specialization ? ' · '+esc(m.specialization) : '')+'</div>'+
+          '</div>'+
+          controls+
+        '</div>';
+      }).join('');
+
+      list.querySelectorAll('[data-member-role]').forEach(sel=>{
+        sel.addEventListener('change', ()=> changeProjectMemberRole(p, sel.getAttribute('data-member-role'), sel.value));
+      });
+      list.querySelectorAll('[data-member-remove]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const member = members.find(x=>String(x.id) === btn.getAttribute('data-member-remove'));
+          removeProjectMember(p, btn.getAttribute('data-member-remove'), member ? member.name : '');
+        });
+      });
+    }
+  }
+
+  if(inviteBuilder) inviteBuilder.classList.toggle('hidden', !isOwner);
+
+  const roleSel = document.getElementById('projectInviteRole');
+  if(roleSel && !roleSel.options.length){
+    roleSel.innerHTML = projectRoles.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('');
+  }
+  const inviteBtn = document.getElementById('projectInviteBtn');
+  const inviteInput = document.getElementById('projectInviteNickname');
+  if(inviteBtn && !inviteBtn.dataset.bound){
+    inviteBtn.dataset.bound = '1';
+    inviteBtn.addEventListener('click', ()=> inviteProjectMember(p));
+  }
+  if(inviteInput && !inviteInput.dataset.bound){
+    inviteInput.dataset.bound = '1';
+    inviteInput.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ e.preventDefault(); inviteProjectMember(p); }
+    });
+  }
+  icons();
+}
+
+async function inviteProjectMember(p){
+  const input = document.getElementById('projectInviteNickname');
+  const roleSel = document.getElementById('projectInviteRole');
+  const btn = document.getElementById('projectInviteBtn');
+  const nickname = (input ? input.value : '').trim().replace(/^@+/, '');
+  const role = roleSel ? roleSel.value : 'Участник';
+  if(!nickname){ toast('Укажите ник', 'Например: @miravex', 'error'); return; }
+  if(!API_MODE){ toast('Демо-режим', 'Приглашения работают только с запущенным сервером.', 'info'); return; }
+
+  if(btn) btn.disabled = true;
+  try {
+    const res = await api('/api/project/invite', { method:'POST', body:{ projectId: p.id, nickname, role } });
+    p.members = res.members || p.members;
+    if(input) input.value = '';
+    renderProjectMembers(p);
+    toast('Участник приглашён', '@' + nickname + ' получил доступ к проекту и чату.');
+  } catch (err){
+    toast('Не удалось пригласить', err.message, 'error');
+  } finally {
+    if(btn) btn.disabled = false;
+  }
+}
+
+async function changeProjectMemberRole(p, userId, role){
+  if(!API_MODE){ toast('Демо-режим', 'Смена ролей работает только с запущенным сервером.', 'info'); renderProjectMembers(p); return; }
+  try {
+    const res = await api('/api/project/member/role', { method:'POST', body:{ projectId: p.id, userId, role } });
+    p.members = res.members || p.members;
+    renderProjectMembers(p);
+    toast('Роль обновлена', 'Новая роль: ' + role + '.');
+  } catch (err){
+    toast('Не удалось изменить роль', err.message, 'error');
+    renderProjectMembers(p);
+  }
+}
+
+async function removeProjectMember(p, userId, name){
+  if(!API_MODE){ toast('Демо-режим', 'Удаление участников работает только с запущенным сервером.', 'info'); return; }
+  if(!confirm('Удалить ' + (name || 'участника') + ' из проекта?')) return;
+  try {
+    const res = await api('/api/project/member/remove', { method:'POST', body:{ projectId: p.id, userId } });
+    p.members = res.members || p.members;
+    renderProjectMembers(p);
+    toast('Участник удалён', (name || 'Участник') + ' больше не имеет доступа к проекту.');
+  } catch (err){
+    toast('Не удалось удалить', err.message, 'error');
+  }
+}
+
+/* ---------- Чат проекта ---------- */
+let projectChatTimer = null;
+let projectChatSignature = '';
+
+function renderProjectChatMessages(messages){
+  const el = document.getElementById('projectChatMessages');
+  if(!el) return;
+  if(!messages.length){
+    el.innerHTML = '<div class="project-chat-empty">Сообщений пока нет. Начните обсуждение.</div>';
+    return;
+  }
+  el.innerHTML = messages.map(m=>{
+    const me = currentUser && String(currentUser.id) === String(m.userId);
+    return '<div class="project-chat-msg'+(me ? ' me' : '')+'">'+
+      '<div class="project-chat-meta"><strong>'+esc(m.name)+'</strong><span>'+timeAgo(m.createdAt)+'</span></div>'+
+      '<div class="project-chat-text">'+esc(m.text)+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+async function loadProjectChat(p, silent){
+  const el = document.getElementById('projectChatMessages');
+  if(!el) return;
+  if(!API_MODE){
+    el.innerHTML = '<div class="project-chat-empty">Чат доступен при запущенном сервере.</div>';
+    return;
+  }
+  try {
+    const data = await api('/api/project/chat?projectId=' + encodeURIComponent(p.id));
+    const messages = data.messages || [];
+    const signature = messages.map(m=>m.id).join(',');
+    if(!silent || signature !== projectChatSignature){
+      projectChatSignature = signature;
+      renderProjectChatMessages(messages);
+      el.scrollTop = el.scrollHeight;
+    }
+    const status = document.getElementById('projectChatStatus');
+    if(status) status.textContent = messages.length + ' ' + plural(messages.length, 'сообщение', 'сообщения', 'сообщений');
+  } catch (err) {
+    if(!silent) el.innerHTML = '<div class="project-chat-empty">Не удалось загрузить чат: ' + esc(err.message) + '</div>';
+  }
+}
+
+async function sendProjectChat(p){
+  const input = document.getElementById('projectChatInput');
+  const btn = document.getElementById('projectChatSendBtn');
+  if(!input) return;
+  const text = input.value.trim();
+  if(!text) return;
+  if(!API_MODE){
+    toast('Демо-режим', 'Отправка сообщений работает только с запущенным сервером.', 'info');
+    return;
+  }
+  if(btn) btn.disabled = true;
+  try {
+    await api('/api/project/chat', { method:'POST', body:{ projectId: p.id, text } });
+    input.value = '';
+    await loadProjectChat(p);
+  } catch (err){
+    toast('Не удалось отправить', err.message, 'error');
+  } finally {
+    if(btn) btn.disabled = false;
+  }
+}
+
+function setupProjectChat(p){
+  const section = document.getElementById('projectChatSection');
+  if(!section) return;
+  if(projectChatTimer){ clearInterval(projectChatTimer); projectChatTimer = null; }
+  projectChatSignature = '';
+
+  const status = document.getElementById('projectChatStatus');
+  const hint = document.getElementById('projectChatHint');
+  const input = document.getElementById('projectChatInput');
+  const btn = document.getElementById('projectChatSendBtn');
+  const messagesEl = document.getElementById('projectChatMessages');
+
+  if(!p.author){
+    section.classList.add('hidden');
+    return;
+  }
+  section.classList.remove('hidden');
+
+  const canChat = !!p.canChat && !!currentUser;
+  if(!canChat){
+    if(status) status.textContent = 'Только для участников';
+    if(messagesEl) messagesEl.innerHTML = '<div class="project-chat-empty">Чат доступен только участникам проекта.</div>';
+    if(input) input.disabled = true;
+    if(btn) btn.disabled = true;
+    if(hint){
+      hint.classList.remove('hidden');
+      hint.textContent = p.visibility === 'private'
+        ? 'Это закрытый проект: чат доступен автору и приглашённым участникам.'
+        : 'Войдите и попросите автора пригласить вас, чтобы присоединиться к чату.';
+    }
+    return;
+  }
+
+  if(hint) hint.classList.add('hidden');
+  if(input){ input.disabled = false; input.value = ''; }
+  if(btn) btn.disabled = false;
+
+  input.onkeydown = (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); sendProjectChat(p); }
+  };
+  btn.onclick = ()=> sendProjectChat(p);
+
+  loadProjectChat(p);
+  projectChatTimer = setInterval(()=> loadProjectChat(p, true), 8000);
 }
 
 function renderProjectApplications(list){
@@ -2272,10 +2975,8 @@ function renderSpecialistPage(s){
   const statsEl = document.getElementById('specStats');
   if(statsEl){
     statsEl.innerHTML = [
-      {icon:'check-circle-2', label:'Заказов', value:s.completedProjects},
       {icon:'star', label:'Рейтинг', value:Number(s.rating).toFixed(2)},
-      {icon:'reviews', label:'Отзывов', value:s.reviewsCount},
-      {icon:'wallet', label:'Заработано', value:formatMoney(s.earnings)}
+      {icon:'reviews', label:'Отзывов', value:s.reviewsCount}
     ].map(x=>`<div class="stat-box"><i data-lucide="${x.icon}" class="icon"></i><div class="v mono">${x.value}</div><div class="l">${x.label}</div></div>`).join('');
   }
 
@@ -2313,11 +3014,17 @@ function renderSpecialistPage(s){
 
 /* ---------- Рендер: чат ---------- */
 let chatWith = null;
+let chatProject = null;
 let chatInterval = null;
 
 function renderMessagesPage(){
   const page = document.getElementById('messagesPage');
   if(!page) return;
+  const params = new URLSearchParams(location.search);
+  const requestedChat = params.get('with');
+  const requestedProject = params.get('project');
+  if(requestedChat && /^\d+$/.test(requestedChat)){ chatWith = requestedChat; chatProject = null; }
+  if(requestedProject && /^\d+$/.test(requestedProject)){ chatProject = requestedProject; chatWith = null; }
   if(!currentUser){
     page.innerHTML = '<div class="empty-state"><h3>Войдите, чтобы писать сообщения.</h3><p>Откройте чат из профиля специалиста или заказчика.</p><a class="btn btn-primary" href="login.html">Войти</a></div>';
     return;
@@ -2325,42 +3032,116 @@ function renderMessagesPage(){
 
   const usersEl = document.getElementById('chatUsers');
   const msgsEl = document.getElementById('chatMessages');
+  const headEl = document.getElementById('chatHead');
   const input = document.getElementById('chatInput');
   const sendBtn = document.getElementById('chatSendBtn');
 
-  async function loadUsers(){
-    try {
-      const data = await api('/api/bootstrap');
-      const specs = data.specialists || [];
-      usersEl.innerHTML = specs.map(s=>`
-        <div class="chat-user-item${chatWith===String(s.id)?' active':''}" data-id="${s.id}">
-          <div>${s.name} <span style="opacity:.7;font-size:.875rem;">· ${s.specialization||'специалист'}</span></div>
-          <span style="font-size:.75rem;">ур.${s.level}</span>
-        </div>
-      `).join('');
-      usersEl.querySelectorAll('.chat-user-item').forEach(item=>{
-        item.onclick = ()=>{
+  function activeItem(item){
+    usersEl.querySelectorAll('.chat-user-item').forEach(x=>x.classList.remove('active'));
+    item.classList.add('active');
+    input.disabled = false;
+    sendBtn.disabled = !input.value.trim();
+    input.focus();
+    loadMessages();
+  }
+
+  function renderSidebar(){
+    const personal = chats || [];
+    const projects = projectChats || [];
+    let html = '';
+
+    if(personal.length){
+      html += '<div class="chat-section-title">Личные сообщения</div>';
+      html += personal.map(c=>{
+        const active = !chatProject && chatWith === String(c.id);
+        return `<div class="chat-user-item${active?' active':''}" data-id="${c.id}">
+          <div class="chat-item-main">
+            <span class="chat-item-name">${esc(c.name)}</span>
+            <span class="chat-item-last">${esc(c.lastMessage || c.specialization || '')}</span>
+          </div>
+          ${c.unread ? `<span class="chat-item-badge">${c.unread}</span>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    if(projects.length){
+      html += '<div class="chat-section-title">Чаты проектов</div>';
+      html += projects.map(p=>{
+        const active = chatProject === String(p.id);
+        return `<div class="chat-user-item chat-project-item${active?' active':''}" data-project="${p.id}">
+          <div class="chat-item-main">
+            <span class="chat-item-name"><i data-lucide="${p.visibility==='private'?'lock':'folder'}" class="icon"></i>${esc(p.title)}</span>
+            <span class="chat-item-last">${esc(p.lastMessage || 'Чат проекта')}</span>
+          </div>
+          ${p.messageCount ? `<span class="chat-item-meta">${p.messageCount}</span>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    if(!personal.length && !projects.length){
+      html = '<div class="chat-empty-note">Пока нет чатов. Напишите специалисту из его профиля или создайте проект.</div>';
+    }
+
+    usersEl.innerHTML = html;
+    usersEl.querySelectorAll('.chat-user-item').forEach(item=>{
+      item.onclick = ()=>{
+        if(item.dataset.project){
+          chatProject = item.dataset.project;
+          chatWith = null;
+        } else {
           chatWith = item.dataset.id;
-          usersEl.querySelectorAll('.chat-user-item').forEach(x=>x.classList.remove('active'));
-          item.classList.add('active');
-          input.disabled = false;
-          sendBtn.disabled = false;
-          input.focus();
-          loadMessages();
-        };
-      });
-    } catch(e){
-      usersEl.innerHTML = '<p style="opacity:.7;">Не удалось загрузить список.</p>';
+          chatProject = null;
+        }
+        activeItem(item);
+      };
+    });
+    icons();
+
+    if(chatProject){
+      const selected = usersEl.querySelector('.chat-project-item[data-project="' + chatProject + '"]');
+      if(selected) activeItem(selected); else chatProject = null;
+    } else if(chatWith){
+      const selected = usersEl.querySelector('.chat-user-item[data-id="' + chatWith + '"]');
+      if(selected) activeItem(selected); else chatWith = null;
+    }
+
+    if(!chatProject && !chatWith){
+      headEl.textContent = 'Выберите чат';
+      msgsEl.innerHTML = '';
+    }
+  }
+
+  function setHead(){
+    if(chatProject){
+      const p = (projectChats || []).find(x=>String(x.id) === String(chatProject));
+      headEl.textContent = p ? 'Проект · ' + p.title : 'Чат проекта';
+    } else if(chatWith){
+      const c = (chats || []).find(x=>String(x.id) === String(chatWith));
+      headEl.textContent = c ? c.name : 'Личный чат';
     }
   }
 
   async function loadMessages(){
+    if(chatProject){
+      try {
+        const data = await api(`/api/project/chat?projectId=${encodeURIComponent(chatProject)}`);
+        msgsEl.innerHTML = (data.messages || []).map(m=>{
+          const me = String(m.userId) === String(currentUser.id);
+          return `<div class="chat-msg ${me?'me':'them'}"><div class="chat-msg-meta">${me?'Вы':esc(m.name)} · ${timeAgo(m.createdAt)}</div><div>${esc(m.text)}</div></div>`;
+        }).join('');
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      } catch(e){
+        msgsEl.innerHTML = '<p style="opacity:.7;">Не удалось загрузить сообщения проекта.</p>';
+      }
+      return;
+    }
     if(!chatWith) return;
     try {
       const data = await api(`/api/messages?with=${chatWith}`);
+      const other = (chats || []).find(x=>String(x.id) === String(chatWith));
       msgsEl.innerHTML = (data.messages || []).map(m=>{
         const me = String(m.fromId) === String(currentUser.id);
-        return `<div class="chat-msg ${me?'me':'them'}"><div class="chat-msg-meta">${me?'Вы':(currentUser.name||'Собеседник')} · ${timeAgo(m.createdAt)}</div><div>${esc(m.text)}</div></div>`;
+        return `<div class="chat-msg ${me?'me':'them'}"><div class="chat-msg-meta">${me?'Вы':esc((other && other.name) || 'Собеседник')} · ${timeAgo(m.createdAt)}</div><div>${esc(m.text)}</div></div>`;
       }).join('');
       msgsEl.scrollTop = msgsEl.scrollHeight;
     } catch(e){
@@ -2370,9 +3151,14 @@ function renderMessagesPage(){
 
   input.oninput = ()=>{ sendBtn.disabled = !input.value.trim(); };
   sendBtn.onclick = async ()=>{
-    if(!chatWith || !input.value.trim()) return;
+    const text = input.value.trim();
+    if((!chatWith && !chatProject) || !text) return;
     try {
-      await api('/api/messages', { method:'POST', body:{ toUserId: chatWith, text: input.value.trim() } });
+      if(chatProject){
+        await api('/api/project/chat', { method:'POST', body:{ projectId: chatProject, text } });
+      } else {
+        await api('/api/messages', { method:'POST', body:{ toUserId: chatWith, text } });
+      }
       input.value = '';
       sendBtn.disabled = true;
       loadMessages();
@@ -2381,9 +3167,10 @@ function renderMessagesPage(){
     }
   };
 
-  loadUsers();
+  renderSidebar();
+  setHead();
   if(chatInterval) clearInterval(chatInterval);
-  chatInterval = setInterval(loadMessages, 5000);
+  chatInterval = setInterval(()=>{ setHead(); loadMessages(); }, 5000);
 }
 
 /* ---------- Рендер: настройки ---------- */
@@ -2397,12 +3184,10 @@ function renderSettingsPage(){
 
   const lvl = document.getElementById('setLevel');
   const xp = document.getElementById('setXP');
-  const proj = document.getElementById('setProjects');
   const rate = document.getElementById('setRating');
 
   if(lvl) lvl.textContent = currentUser.level;
   if(xp) xp.textContent = currentUser.xp + ' / ' + currentUser.xpToNextLevel + ' XP';
-  if(proj) proj.textContent = currentUser.completedProjects;
   if(rate) rate.textContent = Number(currentUser.rating || 0).toFixed(2);
 
   const nameInp = document.getElementById('setName');
@@ -2484,6 +3269,7 @@ async function init(){
   renderAll();
   initProjectFilters();
   initServiceFilters();
+  initOrderFilters();
   applyAuthUI();
   await route();
 
@@ -2496,7 +3282,6 @@ async function init(){
   setupLoginForm();
   setupFooterLogin();
   setupServicesPage();
-  setupRoleSwitch();
 
   /* Пагинация навыков: страницы листаются стрелками */
   const skillsPrev = document.getElementById('skillsPrev');

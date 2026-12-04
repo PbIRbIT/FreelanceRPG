@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>ELK test</title>
+<style>
+  body { margin: 0; padding: 16px; background: #0b0f14; color: #e6edf3; font-family: system-ui, sans-serif; }
+  #out > section { background: #131a22; border: 1px solid #253040; border-radius: 8px; margin-bottom: 16px; overflow: auto; }
+  h2 { font-size: 12px; color: #7ee787; margin: 0; padding: 8px 12px; font-family: ui-monospace, monospace; }
+  .err { color: #ff7b72; white-space: pre-wrap; padding: 12px; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.9/dist/mermaid-layout-elk.esm.min.mjs';
+
+mermaid.registerLayoutLoaders(elkLayouts);
+mermaid.initialize({ startOnLoad: false, theme: 'dark', class: { htmlLabels: false, useMaxWidth: false } });
+
+const files = ['class-diagram.mmd', 'class-diagram-gamification.mmd', 'class-diagram-app.mmd'];
+const out = document.getElementById('out');
+let failed = 0, idx = 0;
+const results = [];
+
+for (const f of files) {
+  const block = document.createElement('section');
+  block.innerHTML = '<h2>' + f + ' — elk</h2><div class="canvas"></div>';
+  out.appendChild(block);
+  const canvas = block.querySelector('.canvas');
+  try {
+    let text = await (await fetch(f)).text();
+    text = '---\nconfig:\n  layout: elk\n---\n' + text;
+    await mermaid.parse(text);
+    const { svg } = await mermaid.render('e' + (idx++), text);
+    canvas.innerHTML = svg;
+    const s = canvas.querySelector('svg');
+    const vb = (s.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+    s.style.maxWidth = 'none';
+    s.style.width = Math.round(vb[2]) + 'px';
+    s.style.height = Math.round(vb[3]) + 'px';
+    results.push({ f, w: Math.round(vb[2]), h: Math.round(vb[3]) });
+  } catch (e) {
+    failed++;
+    canvas.innerHTML = '<pre class="err">' + String((e && e.message) || e) + '</pre>';
+    console.error('ERR ' + f + ': ' + String((e && e.message) || e));
+  }
+}
+window.__done = true;
+window.__results = results;
+</script>
+</body>
+</html>

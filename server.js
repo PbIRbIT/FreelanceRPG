@@ -263,11 +263,26 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 201, result);
   }
 
-  if (pathname === '/api/me/role' && method === 'POST') {
+  if (pathname === '/api/orders' && method === 'POST') {
     const userId = requireUser(req);
     const body = await readBody(req);
-    const data = store.setUserRole(userId, body.role);
-    return sendJson(res, 200, data);
+    const result = store.createOrder(userId, body);
+    return sendJson(res, 201, result);
+  }
+
+  if (/^\/api\/orders\/\d+\/take$/.test(pathname) && method === 'POST') {
+    const userId = requireUser(req);
+    const orderId = Number(pathname.split('/')[3]);
+    const result = store.takeOrder(orderId, userId);
+    return sendJson(res, 200, result);
+  }
+
+  if (/^\/api\/orders\/\d+$/.test(pathname) && method === 'PATCH') {
+    const userId = requireUser(req);
+    const orderId = Number(pathname.split('/')[3]);
+    const body = await readBody(req);
+    const result = store.updateOrderStatus(orderId, body.status, userId);
+    return sendJson(res, 200, result);
   }
 
   if (pathname === '/api/me' && (method === 'PATCH' || method === 'PUT')) {
@@ -322,17 +337,67 @@ async function handleApi(req, res, pathname) {
     const url = new URL(req.url || '/', 'http://' + (req.headers.host || 'localhost'));
     const id = url.searchParams.get('id');
     if(!id || !/^\d+$/.test(id)) throw Object.assign(new Error('Заказ не найден.'), { status: 404 });
-    const project = store.getProjectById(Number(id));
+    const project = store.getProjectById(Number(id), currentUserId(req));
     if(!project) throw Object.assign(new Error('Заказ не найден.'), { status: 404 });
     return sendJson(res, 200, project);
   }
 
   if (pathname === '/api/project/applications' && method === 'GET') {
+    const userId = requireUser(req);
     const url = new URL(req.url || '/', 'http://' + (req.headers.host || 'localhost'));
     const id = url.searchParams.get('projectId');
     if(!id || !/^\d+$/.test(id)) throw Object.assign(new Error('Заказ не найден.'), { status: 404 });
-    const apps = store.getProjectApplications(Number(id));
+    const apps = store.getProjectApplications(Number(id), userId);
     return sendJson(res, 200, { applications: apps });
+  }
+
+  if (pathname === '/api/project/invite' && method === 'POST') {
+    const userId = requireUser(req);
+    const body = await readBody(req);
+    const projectId = Number(body.projectId);
+    if(!Number.isInteger(projectId) || projectId < 1) throw Object.assign(new Error('Проект не найден.'), { status: 404 });
+    const result = store.inviteProjectMember(projectId, userId, body.nickname, body.role);
+    return sendJson(res, 200, result);
+  }
+
+  if (pathname === '/api/project/member/role' && method === 'POST') {
+    const userId = requireUser(req);
+    const body = await readBody(req);
+    const projectId = Number(body.projectId);
+    const targetId = Number(body.userId);
+    if(!Number.isInteger(projectId) || projectId < 1) throw Object.assign(new Error('Проект не найден.'), { status: 404 });
+    if(!Number.isInteger(targetId) || targetId < 1) throw Object.assign(new Error('Участник не найден.'), { status: 404 });
+    const result = store.updateProjectMemberRole(projectId, userId, targetId, body.role);
+    return sendJson(res, 200, result);
+  }
+
+  if (pathname === '/api/project/member/remove' && method === 'POST') {
+    const userId = requireUser(req);
+    const body = await readBody(req);
+    const projectId = Number(body.projectId);
+    const targetId = Number(body.userId);
+    if(!Number.isInteger(projectId) || projectId < 1) throw Object.assign(new Error('Проект не найден.'), { status: 404 });
+    if(!Number.isInteger(targetId) || targetId < 1) throw Object.assign(new Error('Участник не найден.'), { status: 404 });
+    const result = store.removeProjectMember(projectId, userId, targetId);
+    return sendJson(res, 200, result);
+  }
+
+  if (pathname === '/api/project/chat' && method === 'GET') {
+    const userId = requireUser(req);
+    const url = new URL(req.url || '/', 'http://' + (req.headers.host || 'localhost'));
+    const id = url.searchParams.get('projectId');
+    if(!id || !/^\d+$/.test(id)) throw Object.assign(new Error('Проект не найден.'), { status: 404 });
+    const messages = store.getProjectChat(Number(id), userId);
+    return sendJson(res, 200, { messages });
+  }
+
+  if (pathname === '/api/project/chat' && method === 'POST') {
+    const userId = requireUser(req);
+    const body = await readBody(req);
+    const projectId = Number(body.projectId);
+    if(!Number.isInteger(projectId) || projectId < 1) throw Object.assign(new Error('Проект не найден.'), { status: 404 });
+    const result = store.sendProjectMessage(projectId, userId, body.text);
+    return sendJson(res, 201, result);
   }
 
   if (pathname === '/api/review' && method === 'POST') {
@@ -431,8 +496,7 @@ server.listen(PORT, HOST, () => {
   console.log('  http://localhost:' + PORT);
   console.log('');
   console.log('  База данных: ' + path.join(ROOT, 'data', 'freelance.db'));
-  console.log('  Демо-специалист: demo@freelancerpg.ru / demo1234');
-  console.log('  Демо-заказчик:   client@freelancerpg.ru / client1234');
+  console.log('  Демо: demo@freelancerpg.ru / demo1234');
   console.log('');
   console.log('  Остановить: Ctrl + C');
   console.log('');

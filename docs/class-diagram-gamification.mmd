@@ -1,0 +1,68 @@
+%% Диаграмма классов №2 — геймификация и доступ FreelanceRPG (ЛР №3)
+%% Направления с уровнями, достижения, сессии, подписки, настройки платформы.
+classDiagram
+    class User {
+        +int id
+        +String name
+        +String handle
+        +int level
+        +int xp
+        +int xpToNext
+        +int rank
+        +bool listed
+    }
+
+    class Direction {
+        +String id
+        +String name
+        +int sort
+    }
+
+    class UserDirection {
+        +int userId
+        +String directionId
+        +int level
+        +setLevel(level) void
+    }
+
+    class Achievement {
+        +String id
+        +String name
+        +String description
+        +String icon
+        +int unlockedCount
+    }
+
+    class UserAchievement {
+        +Date unlockedAt
+    }
+
+    class Session {
+        +String token
+        +Date createdAt
+        +Date expiresAt
+        +isExpired() bool
+    }
+
+    class Subscription {
+        +String email
+        +Date createdAt
+    }
+
+    class PlatformStat {
+        +String key
+        +String value
+    }
+
+    User "1" --> "0..*" Session : авторизует
+    User "1" *-- "0..*" UserDirection : прокачивает
+    Direction "1" --> "0..*" UserDirection : входит в
+    User "1" *-- "0..*" UserAchievement : получает
+    Achievement "1" --> "0..*" UserAchievement : выдаётся
+
+    Subscription
+    PlatformStat
+
+    note for UserDirection "Класс-ассоциация User–Direction с атрибутом level (1–10).\nВ БД — таблица user_skills (составной ключ user_id + skill_id)."
+    note for Direction "В коде/БД называется Skill/skills, в предметной области — геймдев-направление."
+    note for PlatformStat "Таблица settings: и статистика платформы, и флаги миграций."

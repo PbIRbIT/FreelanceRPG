@@ -1,0 +1,102 @@
+%% Диаграмма классов №1 — ядро предметной области FreelanceRPG (ЛР №3, п. 2.2)
+%% Пользователи, заказы, отклики, категории.
+classDiagram
+    direction TB
+
+    class User {
+        <<abstract>>
+        +int id
+        +String name
+        +String email
+        +String passwordHash
+        +String handle
+        +UserRole role
+        +String specialization
+        +int level
+        +int xp
+        +int xpToNext
+        +int rank
+        +float rating
+        +int reviewsCount
+        +int completedProjects
+        +int completedOnTime
+        +int earnings
+        +String city
+        +String bio
+        +bool listed
+        +bool isOnline
+        +Date joinedAt
+        +updateProfile(data) void
+        +changePassword(oldPwd, newPwd) void
+    }
+
+    class Specialist {
+        +applyToProject(project, message) Application
+    }
+
+    class Client {
+        +createProject(data) Project
+        +closeProject(project, status) void
+    }
+
+    class Project {
+        +int id
+        +String title
+        +String description
+        +String clientName
+        +int budget
+        +int difficulty
+        +int deadlineDays
+        +int requiredLevel
+        +ProjectStatus status
+        +Date postedAt
+        +int authorId
+        +isOpen() bool
+        +canApply(user) bool
+    }
+
+    class ProjectTag {
+        +String tag
+    }
+
+    class Application {
+        +int id
+        +String message
+        +Date createdAt
+    }
+
+    class Category {
+        +String id
+        +String name
+        +String icon
+        +int projectsCount
+        +int sort
+    }
+
+    class UserRole {
+        <<enumeration>>
+        SPECIALIST
+        CLIENT
+    }
+
+    class ProjectStatus {
+        <<enumeration>>
+        OPEN
+        CLOSED
+        COMPLETED
+    }
+
+    User <|-- Specialist
+    User <|-- Client
+    User --> UserRole
+    Project --> ProjectStatus
+
+    Client "1" --> "0..*" Project : создаёт
+    Project "*" --> "1" Category : относится к
+    Project "1" *-- "0..*" ProjectTag : содержит
+    Project "1" *-- "0..*" Application : получает
+    Specialist "1" --> "0..*" Application : откликается
+
+    note for User "Роль хранится в users.role (specialist/client), наследование — логическое."
+    note for Project "category хранится текстом (TEXT), FK на categories.id нет; author_id -> users.id."
+    note for Application "В БД message хранится, но createApplication пока пишет пустую строку."

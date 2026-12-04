@@ -23,7 +23,7 @@ db.exec(`
     email TEXT UNIQUE,
     password_hash TEXT,
     handle TEXT,
-    role TEXT NOT NULL DEFAULT 'specialist',
+    role TEXT NOT NULL DEFAULT 'user',
     specialization TEXT DEFAULT '',
     level INTEGER NOT NULL DEFAULT 1,
     xp INTEGER NOT NULL DEFAULT 0,
@@ -34,6 +34,7 @@ db.exec(`
     completed_projects INTEGER NOT NULL DEFAULT 0,
     completed_on_time INTEGER NOT NULL DEFAULT 0,
     earnings INTEGER NOT NULL DEFAULT 0,
+    balance INTEGER NOT NULL DEFAULT 0,
     avatar_initials TEXT DEFAULT '',
     grad TEXT NOT NULL DEFAULT 'grad-5',
     is_online INTEGER NOT NULL DEFAULT 1,
@@ -88,13 +89,61 @@ db.exec(`
     required_level INTEGER NOT NULL,
     posted_at TEXT NOT NULL,
     author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    status TEXT NOT NULL DEFAULT 'open'
+    status TEXT NOT NULL DEFAULT 'open',
+    visibility TEXT NOT NULL DEFAULT 'public'
   );
 
   CREATE TABLE IF NOT EXISTS project_tags (
     project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
     tag TEXT NOT NULL,
     PRIMARY KEY (project_id, tag)
+  );
+
+  CREATE TABLE IF NOT EXISTS category_tags (
+    category TEXT NOT NULL,
+    tag TEXT NOT NULL,
+    sort INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (category, tag)
+  );
+
+  /* Заказы — небольшие поручения для одного исполнителя (в отличие от проектов с командой). */
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    client_name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    budget INTEGER NOT NULL,
+    deadline_days INTEGER NOT NULL,
+    posted_at TEXT NOT NULL,
+    author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    assignee_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    taken_at TEXT,
+    completed_at TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS order_tags (
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    tag TEXT NOT NULL,
+    PRIMARY KEY (order_id, tag)
+  );
+
+  CREATE TABLE IF NOT EXISTS project_members (
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role TEXT NOT NULL DEFAULT 'Участник',
+    invited_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, user_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS project_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    created_at TEXT NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS applications (
@@ -176,38 +225,65 @@ function checkPassword(password, stored){
 
 /* ---------- Сид ---------- */
 const seedSpecialists = [
-  {name:'Эльдар Воронин',handle:'@codeblade',specialization:'Fullstack-разработчик',level:78,xp:18450,xpToNext:25000,rank:1,rating:4.97,reviews:203,completed:213,onTime:198,earnings:842000,initials:'ЭВ',grad:'grad-1',online:1,skills:['React','TypeScript','Next.js','TailwindCSS','WebAssembly'],bio:'Fullstack-разработчик с 9-летним опытом. Люблю SSR и не боюсь легаси.'},
-  {name:'Мира Звездина',handle:'@miravex',specialization:'Дизайнер',level:64,xp:9200,xpToNext:16000,rank:2,rating:4.92,reviews:158,completed:168,onTime:160,earnings:615000,initials:'МЗ',grad:'grad-2',online:1,skills:['Figma','TailwindCSS','Motion Design','Бренд-стратегия'],bio:'Превращаю хаос требований в чистые интерфейсы. Дизайн-системы — моя стихия.'},
-  {name:'Григорий Камов',handle:'@grimforge',specialization:'Backend-разработчик',level:71,xp:14200,xpToNext:20000,rank:3,rating:4.89,reviews:187,completed:197,onTime:181,earnings:728000,initials:'ГК',grad:'grad-3',online:0,skills:['Node.js','PostgreSQL','Docker','Go'],bio:'Высоконагруженные бэкенды. PostgreSQL — мой основной инструмент.'},
-  {name:'Лиэн Тенина',handle:'@liennight',specialization:'QA-инженер',level:55,xp:7100,xpToNext:12500,rank:4,rating:4.95,reviews:134,completed:142,onTime:140,earnings:489000,initials:'ЛТ',grad:'grad-4',online:1,skills:['TypeScript','Next.js','TailwindCSS'],bio:'E2E-тесты, автотесты, нагрузочное тестирование. Охочусь на баги системно.'},
-  {name:'Олег Песков',handle:'@orikbard',specialization:'Копирайтер',level:49,xp:5600,xpToNext:10000,rank:5,rating:4.88,reviews:112,completed:118,onTime:110,earnings:396000,initials:'ОП',grad:'grad-5',online:0,skills:['Бренд-стратегия','Figma'],bio:'Превращаю фичи в истории, а истории — в продажи. Контент-стратегия и копирайтинг.'},
-  {name:'Селена Алимова',handle:'@selenaml',specialization:'Data Scientist',level:60,xp:8800,xpToNext:15000,rank:6,rating:4.91,reviews:124,completed:131,onTime:126,earnings:552000,initials:'СА',grad:'grad-6',online:1,skills:['Python','ML / PyTorch','TypeScript'],bio:'Дистиллирую смысл из данных. ML-модели, рекомендательные системы, аналитика.'}
+  {name:'Эльдар Воронин',handle:'@codeblade',specialization:'Unity-разработчик',level:78,xp:18450,xpToNext:25000,rank:1,rating:4.97,reviews:203,completed:213,onTime:198,earnings:842000,initials:'ЭВ',grad:'grad-1',online:1,skills:['Программирование','Геймдизайн','QA и плейтесты'],bio:'Unity-разработчик с 9-летним опытом. Собираю вертикальные срезы и оптимизирую сборки.'},
+  {name:'Мира Звездина',handle:'@miravex',specialization:'UI-дизайнер',level:64,xp:9200,xpToNext:16000,rank:2,rating:4.92,reviews:158,completed:168,onTime:160,earnings:615000,initials:'МЗ',grad:'grad-2',online:1,skills:['2D-арт и UI','3D и анимация','Геймдизайн'],bio:'UI-дизайнер игровых интерфейсов. Делаю читаемый HUD и удобные меню.'},
+  {name:'Григорий Камов',handle:'@grimforge',specialization:'Сетевой программист',level:71,xp:14200,xpToNext:20000,rank:3,rating:4.89,reviews:187,completed:197,onTime:181,earnings:728000,initials:'ГК',grad:'grad-3',online:0,skills:['Программирование','QA и плейтесты','Продюсирование'],bio:'Мультиплеер и серверная логика: синхронизация, матчмейкинг, оптимизация.'},
+  {name:'Лиэн Тенина',handle:'@liennight',specialization:'QA-инженер',level:55,xp:7100,xpToNext:12500,rank:4,rating:4.95,reviews:134,completed:142,onTime:140,earnings:489000,initials:'ЛТ',grad:'grad-4',online:1,skills:['QA и плейтесты','Программирование','Геймдизайн'],bio:'Плейтесты, баг-репорты и регрессия. Проверяю игры до релиза.'},
+  {name:'Олег Песков',handle:'@orikbard',specialization:'Нарративный дизайнер',level:49,xp:5600,xpToNext:10000,rank:5,rating:4.88,reviews:112,completed:118,onTime:110,earnings:396000,initials:'ОП',grad:'grad-5',online:0,skills:['Нарратив и локализация','Геймдизайн'],bio:'Пишу лор, сценарии и диалоги. Помогаю миру игры звучать цельно.'},
+  {name:'Селена Алимова',handle:'@selenaml',specialization:'Геймдизайнер',level:60,xp:8800,xpToNext:15000,rank:6,rating:4.91,reviews:124,completed:131,onTime:126,earnings:552000,initials:'СА',grad:'grad-6',online:1,skills:['Программирование','Геймдизайн','Продюсирование'],bio:'Баланс, экономика и прогрессия. Считаю метрики и собираю понятные правила.'}
 ];
 
 const seedProjects = [
-  {title:'Восстановить работу легаси-портала на PHP',description:'Портал падает каждые 3 часа. Нужно переписать ядро авторизации и перенести на современный стек, не сломав продакшен.',clientName:'ООО «Серебряный Рог»',category:'Backend',budget:280000,difficulty:5,applicants:14,deadline:45,tags:['PHP','Рефакторинг','PostgreSQL','DevOps'],daysAgo:4,requiredLevel:40},
-  {title:'Доработать лендинг — страдает конверсия',description:'Лендинг для нового продукта. Дизайн есть, но конверсия 1.2%. Нужно оживить анимациями, ускорить и добавить социальные доказательства.',clientName:'ИП Бзик',category:'Frontend',budget:65000,difficulty:3,applicants:8,deadline:12,tags:['React','Framer Motion','Landing'],daysAgo:2,requiredLevel:15},
-  {title:'Разработать фирменный стиль для нового бренда',description:'Открыли новую компанию. Нужен логотип, фирменные цвета и набор иконок для соцсетей. Современный минималистичный стиль.',clientName:'Тихая Прибыль',category:'Дизайн',budget:38000,difficulty:2,applicants:21,deadline:7,tags:['Брендинг','Логотип','Иллюстрация'],daysAgo:1,requiredLevel:5},
-  {title:'Подготовить инфраструктуру к пиковому трафику',description:'Подготовить инфраструктуру к распродаже: автоскейлинг, WAF, мониторинг. Ожидаем х3 трафика.',clientName:'Маркетплейс «Все Товары»',category:'DevOps',budget:145000,difficulty:4,applicants:6,deadline:21,tags:['AWS','Kubernetes','Terraform','Мониторинг'],daysAgo:6,requiredLevel:30},
-  {title:'Провести UX-исследование пользователей',description:'Провести 12 глубинных интервью с нашими клиентами. Собрать инсайты и карту пути. Отчёт + презентация.',clientName:'FreelanceRPG Research',category:'Исследования',budget:72000,difficulty:3,applicants:5,deadline:18,tags:['UX-исследования','Интервью','Аналитика'],daysAgo:3,requiredLevel:20},
-  {title:'Разработать мобильное приложение-компаньон',description:'iOS + Android приложение для отслеживания заказов в пути. Push-уведомления, оффлайн-режим, тёмная тема.',clientName:'Странствующие Торговцы',category:'Mobile',budget:210000,difficulty:4,applicants:11,deadline:60,tags:['React Native','iOS','Android','Push'],daysAgo:9,requiredLevel:35},
-  {title:'Написать серию статей для блога',description:'Нужен лонгрид-сторителлинг для блога и серия постов. Тон — дерзкий, с юмором. Аудитория — разработчики.',clientName:'Таверна «Деплой»',category:'Контент',budget:24000,difficulty:2,applicants:17,deadline:10,tags:['Копирайтинг','SMM','Технический блог'],daysAgo:0,requiredLevel:5},
-  {title:'Построить модель предсказания оттока клиентов',description:'Построить модель предсказания оттока на основе активности. Данные за 2 года. Деплой в продакшен.',clientName:'FreelanceRPG Research',category:'Data Science',budget:195000,difficulty:5,applicants:4,deadline:35,tags:['Python','PyTorch','MLOps','Аналитика'],daysAgo:7,requiredLevel:45}
+  {title:'Собрать вертикальный срез игры на Unity',description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',clientName:'ООО «Серебряный Рог»',category:'Программирование',budget:280000,difficulty:5,applicants:14,deadline:45,tags:['Unity','C#','Прототип','Оптимизация'],daysAgo:4,requiredLevel:40},
+  {title:'Доработать боевую систему — страдает баланс',description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',clientName:'ИП Бзик',category:'Геймдизайн',budget:65000,difficulty:3,applicants:8,deadline:12,tags:['Механики','Баланс','Анимация'],daysAgo:2,requiredLevel:15},
+  {title:'Разработать визуальный стиль для инди-игры',description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',clientName:'Тихая Прибыль',category:'2D-арт и UI',budget:38000,difficulty:2,applicants:21,deadline:7,tags:['Концепт-арт','Иконки','Спрайты'],daysAgo:1,requiredLevel:5},
+  {title:'Настроить выделенные серверы для мультиплеера',description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',clientName:'Маркетплейс «Все Товары»',category:'Программирование',budget:145000,difficulty:4,applicants:6,deadline:21,tags:['Мультиплеер','Оптимизация','C++'],daysAgo:6,requiredLevel:30},
+  {title:'Провести плейтест и собрать обратную связь',description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',clientName:'FreelanceRPG Research',category:'QA и плейтесты',budget:72000,difficulty:3,applicants:5,deadline:18,tags:['Плейтест','Механики','Баланс'],daysAgo:3,requiredLevel:20},
+  {title:'Портировать игру на мобильные устройства',description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',clientName:'Странствующие Торговцы',category:'Программирование',budget:210000,difficulty:4,applicants:11,deadline:60,tags:['Unity','Мультиплеер','Оптимизация'],daysAgo:9,requiredLevel:35},
+  {title:'Написать лор и диалоги для RPG',description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',clientName:'Таверна «Деплой»',category:'Нарратив и локализация',budget:24000,difficulty:2,applicants:17,deadline:10,tags:['Сценарий','Лор','Диалоги'],daysAgo:0,requiredLevel:5},
+  {title:'Собрать систему экономики и прогрессии',description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',clientName:'FreelanceRPG Research',category:'Геймдизайн',budget:195000,difficulty:5,applicants:4,deadline:35,tags:['Экономика','Баланс','Планирование'],daysAgo:7,requiredLevel:45}
 ];
 
+/* Заказы — короткие поручения одному исполнителю. */
+const seedOrders = [
+  {title:'Настроить импорт ассетов в Unity',description:'Нужно навести порядок в папках проекта и настроить автоматический импорт спрайтов с нужными настройками.',clientName:'Студия «Тихий Лес»',category:'Программирование',budget:6000,deadline:3,tags:['Unity','Оптимизация'],daysAgo:0},
+  {title:'Нарисовать 6 иконок способностей',description:'Комплект квадратных иконок в едином стиле: огонь, лёд, лечение, щит, рывок и ярость. PNG 256×256.',clientName:'ИП Вереск',category:'2D-арт и UI',budget:9000,deadline:5,tags:['Иконки','UI/UX'],daysAgo:1},
+  {title:'Вычитать и причесать диалоги NPC',description:'Есть черновой текст на 40 реплик — нужна вычитка, единый тон и разметка для движка.',clientName:'Таверна «Деплой»',category:'Нарратив и локализация',budget:4500,deadline:4,tags:['Диалоги','Лор'],daysAgo:2},
+  {title:'Собрать короткий трек для босса',description:'Нужен зацикленный боевой трек на 60–90 секунд в тёмном фэнтези-настроении. Формат WAV + OGG.',clientName:'ООО «Серебряный Рог»',category:'Звук и музыка',budget:15000,deadline:7,tags:['Саундтрек','SFX'],daysAgo:3},
+  {title:'Проверить сборку на слабом ноутбуке',description:'Пройдите первый уровень и зафиксируйте просадки FPS и баги управления. Нужен короткий отчёт со скриншотами.',clientName:'Артём Кулешов',category:'QA и плейтесты',budget:3000,deadline:2,tags:['Плейтест','Баг-репорты'],daysAgo:4}
+];
+
+/* Категории на главной — те же 8 направлений геймдева, что и уровни в профиле. */
 const seedCategories = [
-  ['cat1','Frontend','layout',342],['cat2','Backend','database',287],['cat3','Mobile','smartphone',156],
-  ['cat4','Дизайн','palette',421],['cat5','DevOps','server',98],['cat6','Data Science','bar-chart-3',74],
-  ['cat7','Контент','pen-line',213],['cat8','Исследования','search',62]
+  ['cat1','Программирование','code-2',343],['cat2','Геймдизайн','gamepad-2',287],
+  ['cat3','2D-арт и UI','palette',156],['cat4','3D и анимация','box',422],
+  ['cat5','Звук и музыка','music',98],['cat6','Нарратив и локализация','book-open',74],
+  ['cat7','QA и плейтесты','bug',213],['cat8','Продюсирование','clipboard-list',62]
 ];
 
+/* Теги сгруппированы по направлениям — их выбирают при создании проекта. */
+const seedCategoryTags = {
+  'Программирование': ['Unity', 'Unreal Engine', 'Godot', 'C#', 'C++', 'Мультиплеер', 'Оптимизация', 'Прототип'],
+  'Геймдизайн': ['Механики', 'Баланс', 'Левел-дизайн', 'Экономика', 'Нарративный дизайн', 'Прототип'],
+  '2D-арт и UI': ['Спрайты', 'Концепт-арт', 'UI/UX', 'Иконки', 'Анимация', 'Окружение'],
+  '3D и анимация': ['Моделирование', 'Риггинг', 'Анимация', 'Текстуры', 'Освещение', 'Окружение'],
+  'Звук и музыка': ['Саундтрек', 'SFX', 'Озвучка', 'Аудиомикс', 'Эмбиент'],
+  'Нарратив и локализация': ['Сценарий', 'Лор', 'Диалоги', 'Локализация', 'Копирайтинг'],
+  'QA и плейтесты': ['Плейтест', 'Автотесты', 'Баг-репорты', 'Баланс', 'Регрессия'],
+  'Продюсирование': ['Планирование', 'Издатель', 'Маркетинг', 'Комьюнити', 'Документация']
+};
+
+const OWNER_ROLE = 'Владелец';
+const PROJECT_ROLES = [
+  'Программист', 'Геймдизайнер', '2D-художник', '3D-художник',
+  'Звукорежиссёр', 'Сценарист', 'QA-тестировщик', 'Продюсер', 'Участник'
+];
+
+/* Направления (категории компетенций) вместо отдельных навыков.
+   У каждого направления есть уровень 1–10, который отображается кольцом в профиле. */
 const seedSkills = [
-  ['sk1','React'],['sk2','TypeScript'],['sk3','Next.js'],['sk4','Node.js'],['sk5','PostgreSQL'],['sk6','Figma'],
-  ['sk7','TailwindCSS'],['sk8','Python'],['sk9','Rust'],['sk10','WebAssembly'],['sk11','Docker'],['sk12','GraphQL'],
-  ['sk13','Motion Design'],['sk14','Бренд-стратегия'],['sk15','ML / PyTorch'],['sk16','Go'],
-  ['sk17','HTML'],['sk18','CSS'],['sk19','JavaScript'],['sk20','C++'],
-  ['sk21','Vue.js'],['sk22','Angular'],['sk23','Svelte'],['sk24','Flutter'],['sk25','Unity'],['sk26','Blender'],
-  ['sk27','Photoshop'],['sk28','Монтаж видео'],['sk29','SEO-оптимизация'],['sk30','Firebase'],['sk31','MongoDB'],['sk32','Redis']
+  ['gd1','Программирование'],['gd2','Геймдизайн'],['gd3','2D-арт и UI'],['gd4','3D и анимация'],
+  ['gd5','Звук и музыка'],['gd6','Нарратив и локализация'],['gd7','QA и плейтесты'],['gd8','Продюсирование']
 ];
 
 const seedAchievements = [
@@ -220,13 +296,22 @@ const seedAchievements = [
 ];
 
 const seedReviews = [
-  ['ООО «Серебряный Рог»','Рефакторинг ядра авторизации',5,12,'Всё сделал в срок, код чистый и понятный. Отдельное спасибо за документацию — вводить в курс дела почти не пришлось.'],
-  ['ИП Бзик','Лендинг для нового продукта',5,38,'Быстро включился в задачу и предложил несколько решений по анимациям. После правок конверсия заметно выросла.'],
-  ['Таверна «Деплой»','Серия статей для блога',4,76,'Хороший текст и соблюдение дедлайна. Местами пришлось править под наш тон, но в целом отличная работа.']
+  ['ООО «Серебряный Рог»','Вертикальный срез игры на Unity',5,12,'Всё сделал в срок, код чистый и понятный. Отдельное спасибо за документацию — вводить в курс дела почти не пришлось.'],
+  ['ИП Бзик','Настройка боевой системы',5,38,'Быстро включился в задачу и предложил несколько решений по анимациям. После правок бои стали заметно отзывчивее.'],
+  ['Таверна «Деплой»','Лор и диалоги для RPG',4,76,'Хороший текст и соблюдение дедлайна. Местами пришлось править под наш тон, но в целом отличная работа.']
 ];
 
 function tableCount(name){
   return db.prepare('SELECT COUNT(*) AS c FROM ' + name).get().c;
+}
+
+function parseTagList(value){
+  if(Array.isArray(value)) return value.filter(Boolean).map(String);
+  try {
+    const parsed = JSON.parse(String(value || '[]'));
+    if(Array.isArray(parsed)) return parsed.filter(Boolean).map(String);
+  } catch(e){ /* старый формат — строка через запятую */ }
+  return String(value || '').split(',').map(t=>t.trim()).filter(Boolean);
 }
 
 function skillIdByName(name){
@@ -271,7 +356,7 @@ function seed(){
 
     seedSpecialists.forEach(s=>{
       const res = insertUser.run(
-        s.name, null, null, s.handle, 'specialist', s.specialization, s.level, s.xp, s.xpToNext, s.rank,
+        s.name, null, null, s.handle, 'user', s.specialization, s.level, s.xp, s.xpToNext, s.rank,
         s.rating, s.reviews, s.completed, s.onTime, s.earnings, s.initials, s.grad, s.online,
         'Москва', '2024-01-15', '3 часа', s.bio, 1, now
       );
@@ -286,14 +371,14 @@ function seed(){
     });
 
     const demo = insertUser.run(
-      'Артём Кулешов', 'demo@freelancerpg.ru', hashPassword('demo1234'), '@you', 'specialist', 'Frontend-разработчик',
+      'Артём Кулешов', 'demo@freelancerpg.ru', hashPassword('demo1234'), '@you', 'user', 'Unity-разработчик',
       23, 4200, 8000, 142, 4.8, 21, 27, 24, 860000, 'АК', 'grad-5', 1,
       'Москва', '2024-03-18', '2 часа',
-      'Молодой специалист, начинаю свой путь на платформе. Берусь за заказы средней сложности.',
+      'Молодой специалист, начинаю свой путь в геймдеве. Берусь за задачи средней сложности.',
       0, now
     );
     const demoId = Number(demo.lastInsertRowid);
-    [['HTML',16],['CSS',15],['JavaScript',13],['C++',10]].forEach(([skillName, lvl])=>{
+    [['Программирование',6],['Геймдизайн',4],['2D-арт и UI',3],['QA и плейтесты',2]].forEach(([skillName, lvl])=>{
       const skillId = skillIdByName(skillName);
       if(skillId){
         db.prepare('INSERT OR IGNORE INTO user_skills (user_id, skill_id, level) VALUES (?,?,?)').run(demoId, skillId, lvl);
@@ -338,7 +423,89 @@ try {
   db.exec('ALTER TABLE user_skills ADD COLUMN level INTEGER NOT NULL DEFAULT 1');
 } catch(e){ /* колонка уже есть */ }
 
+/* Видимость проекта: публичный или только для участников */
+try {
+  db.exec("ALTER TABLE projects ADD COLUMN visibility TEXT NOT NULL DEFAULT 'public'");
+} catch(e){ /* колонка уже есть */ }
+
+/* Баланс пользователя: доступные к выводу средства */
+try {
+  db.exec('ALTER TABLE users ADD COLUMN balance INTEGER NOT NULL DEFAULT 0');
+} catch(e){ /* колонка уже есть */ }
+
+/* Категория и теги услуги — та же геймдев-таксономия, что у проектов */
+try {
+  db.exec("ALTER TABLE services ADD COLUMN category TEXT NOT NULL DEFAULT ''");
+} catch(e){ /* колонка уже есть */ }
+try {
+  db.exec("ALTER TABLE services ADD COLUMN tags TEXT NOT NULL DEFAULT ''");
+} catch(e){ /* колонка уже есть */ }
+
 seed();
+
+/* Демо-заказы: короткие поручения для одного исполнителя */
+(function seedOrdersV1(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'orders_seed_v1'").get();
+  if(flag) return;
+  db.exec('BEGIN');
+  try {
+    if(tableCount('orders') === 0){
+      const demo = db.prepare("SELECT id FROM users WHERE email = 'demo@freelancerpg.ru'").get();
+      const authors = db.prepare('SELECT id FROM users WHERE id <= 6 ORDER BY id').all().map(r=>r.id);
+      const insertOrder = db.prepare(`
+        INSERT INTO orders (title, description, client_name, category, budget, deadline_days, posted_at, author_id, status)
+        VALUES (?,?,?,?,?,?,?,?, 'open')
+      `);
+      seedOrders.forEach((o, i)=>{
+        const postedAt = new Date(Date.now() - (o.daysAgo || 0) * 86400000).toISOString();
+        const authorId = (o.clientName === 'Артём Кулешов' && demo)
+          ? demo.id
+          : (authors[i] || (demo ? demo.id : null));
+        const res = insertOrder.run(o.title, o.description, o.clientName, o.category, o.budget, o.deadline, postedAt, authorId);
+        const oid = Number(res.lastInsertRowid);
+        o.tags.forEach(tag=>{
+          db.prepare('INSERT OR IGNORE INTO order_tags (order_id, tag) VALUES (?,?)').run(oid, tag);
+        });
+      });
+    }
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('orders_seed_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Стартовый баланс: часть заработанного доступна к выводу */
+(function backfillBalances(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'balance_v1'").get();
+  if(flag) return;
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE users SET balance = CAST(earnings * 0.2 / 1000 AS INTEGER) * 1000 WHERE balance = 0 AND earnings > 0').run();
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('balance_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Каталог тегов по направлениям (идемпотентно) */
+(function seedTagsCatalog(){
+  const ins = db.prepare('INSERT OR IGNORE INTO category_tags (category, tag, sort) VALUES (?,?,?)');
+  Object.entries(seedCategoryTags).forEach(([category, tags])=>{
+    tags.forEach((tag, i)=>ins.run(category, tag, i));
+  });
+})();
+
+/* Авторы уже существующих проектов становятся владельцами в списке участников */
+(function backfillProjectOwners(){
+  db.prepare(`
+    INSERT OR IGNORE INTO project_members (project_id, user_id, role, invited_by, created_at)
+    SELECT id, author_id, ?, author_id, posted_at FROM projects WHERE author_id IS NOT NULL
+  `).run(OWNER_ROLE);
+})();
 
 /* Однократно расставляем уровни навыкам, добавленным без уровня */
 (function backfillSkillLevels(){
@@ -376,32 +543,64 @@ seed();
   db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('skill_scale_v2', '1')").run();
 })();
 
-/* Дополнительные теги навыков (для баз, созданных до их появления) */
-(function seedExtraSkills(){
-  const flag = db.prepare("SELECT value FROM settings WHERE key = 'skill_extra_v1'").get();
+/* ---------- Направления геймдева (категории с уровнями) ----------
+   Старые точечные навыки (React, HTML, Unity…) схлопываются в 8 направлений.
+   Уровень направления хранится в user_skills.level и прокачивается в профиле. */
+function pickDirections(text){
+  const t = String(text || '').toLowerCase();
+  const picked = [];
+  const add = id => { if(!picked.includes(id)) picked.push(id); };
+
+  if(/front|back|fullstack|devops|data|программ|разработ|код|unity|unreal|godot/.test(t)) add('gd1');
+  if(/дизайн|ux|ui|арт|artist|design|визуал/.test(t)){ add('gd3'); add('gd4'); }
+  if(/qa|тест|quality|баг/.test(t)) add('gd7');
+  if(/копирайт|контент|текст|нарратив|сценар|лор|локализац|writer/.test(t)) add('gd6');
+  if(/звук|музык|audio|sound|sfx/.test(t)) add('gd5');
+  if(/маркет|smm|продюс|менедж|product|издател/.test(t)) add('gd8');
+  if(/аналит|ml|данн/.test(t)){ add('gd1'); add('gd2'); }
+
+  if(!picked.length){ add('gd1'); }
+  add('gd2'); /* геймдизайн — базовое направление для любого геймдев-специалиста */
+  /* добираем до трёх направлений, чтобы профиль не выглядел пустым */
+  ['gd1','gd7','gd8','gd3','gd4','gd6','gd5'].forEach(id=>{ if(picked.length < 3) add(id); });
+  return picked.slice(0, 3);
+}
+
+(function skillsToGamedevDirections(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'skills_gamedev_v1'").get();
   if(flag) return;
 
-  const extra = [
-    ['sk21','Vue.js'],['sk22','Angular'],['sk23','Svelte'],['sk24','Flutter'],['sk25','Unity'],['sk26','Blender'],
-    ['sk27','Photoshop'],['sk28','Монтаж видео'],['sk29','SEO-оптимизация'],['sk30','Firebase'],['sk31','MongoDB'],['sk32','Redis']
-  ];
+  const hasLegacy = db.prepare("SELECT 1 AS c FROM skills WHERE id NOT LIKE 'gd%' LIMIT 1").get();
 
   db.exec('BEGIN');
   try {
-    extra.forEach(([id, name], i)=>{
-      db.prepare('INSERT OR IGNORE INTO skills (id, name, sort) VALUES (?,?,?)').run(id, name, 20 + i);
-    });
+    if(hasLegacy){
+      const users = db.prepare('SELECT id, email, level, specialization, bio FROM users').all();
 
-    /* Демо-аккаунту — ещё теги с разными уровнями, чтобы показать всю шкалу цвета */
-    const demo = db.prepare("SELECT id FROM users WHERE email = 'demo@freelancerpg.ru'").get();
-    if(demo){
+      db.prepare('DELETE FROM user_skills').run();
+      db.prepare('DELETE FROM skills').run();
+      const insSkill = db.prepare('INSERT INTO skills (id, name, sort) VALUES (?,?,?)');
+      seedSkills.forEach(([id, name], i)=>insSkill.run(id, name, i));
+
       const ins = db.prepare('INSERT OR IGNORE INTO user_skills (user_id, skill_id, level) VALUES (?,?,?)');
-      ins.run(demo.id, 'sk21', 5);  /* Vue.js — фиолетовая зоны */
-      ins.run(demo.id, 'sk28', 3);  /* Монтаж видео — малиновая зона */
-      ins.run(demo.id, 'sk27', 1);  /* Photoshop — красный */
+      const demoDirections = [['gd1', 6], ['gd2', 4], ['gd3', 3], ['gd7', 2]];
+      users.forEach(u=>{
+        /* Демо-аккаунту — заполненный профиль, чтобы шкалы было видно сразу */
+        if(u.email === 'demo@freelancerpg.ru'){
+          demoDirections.forEach(([id, lvl])=>ins.run(u.id, id, lvl));
+          return;
+        }
+        const base = Math.max(1, Math.min(10, Math.round((Number(u.level) || 1) / 10)));
+        pickDirections(String(u.specialization || '') + ' ' + String(u.bio || '')).forEach((id, idx)=>{
+          ins.run(u.id, id, Math.max(1, base - idx));
+        });
+      });
+    } else {
+      /* Свежая база: каталог уже новый, только приводим уровни к шкале 1–10 */
+      db.prepare('UPDATE user_skills SET level = MAX(1, MIN(10, level))').run();
     }
 
-    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('skill_extra_v1', '1')").run();
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('skills_gamedev_v1', '1')").run();
     db.exec('COMMIT');
   } catch(e){
     db.exec('ROLLBACK');
@@ -409,33 +608,322 @@ seed();
   }
 })();
 
-/* Демо-аккаунт: базовые навыки (HTML, CSS, JavaScript, C++) вместо React-стека */
-(function demoBasicSkills(){
-  const flag = db.prepare("SELECT value FROM settings WHERE key = 'demo_basic_skills_v1'").get();
+/* Догоняем профили, где направлений меньше трёх (базы после первой миграции) */
+(function topUpDirections(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'skills_gamedev_v2'").get();
   if(flag) return;
 
-  const basics = [
-    ['sk17','HTML',16],
-    ['sk18','CSS',15],
-    ['sk19','JavaScript',13],
-    ['sk20','C++',10]
-  ];
+  const users = db.prepare('SELECT id, email, level, specialization, bio FROM users').all();
+  const haveStmt = db.prepare('SELECT skill_id, level FROM user_skills WHERE user_id = ?');
+  const ins = db.prepare('INSERT OR IGNORE INTO user_skills (user_id, skill_id, level) VALUES (?,?,?)');
 
   db.exec('BEGIN');
   try {
-    basics.forEach(([id, name], i)=>{
-      db.prepare('INSERT OR IGNORE INTO skills (id, name, sort) VALUES (?,?,?)').run(id, name, 16 + i);
+    users.forEach(u=>{
+      if(u.email === 'demo@freelancerpg.ru') return;
+      const have = haveStmt.all(u.id);
+      if(have.length >= 3) return;
+      const haveIds = new Set(have.map(r=>r.skill_id));
+      const base = have.length ? Math.min(...have.map(r=>Number(r.level) || 1)) : 1;
+      pickDirections(String(u.specialization || '') + ' ' + String(u.bio || ''))
+        .filter(id=>!haveIds.has(id))
+        .slice(0, 3 - have.length)
+        .forEach(id=>ins.run(u.id, id, Math.max(1, base - 1)));
     });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('skills_gamedev_v2', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
 
-    const demo = db.prepare("SELECT id FROM users WHERE email = 'demo@freelancerpg.ru'").get();
-    if(demo){
-      const drop = db.prepare('DELETE FROM user_skills WHERE user_id = ? AND skill_id = ?');
-      ['sk1','sk2','sk3','sk7'].forEach(id=>drop.run(demo.id, id));
-      const ins = db.prepare('INSERT OR REPLACE INTO user_skills (user_id, skill_id, level) VALUES (?,?,?)');
-      basics.forEach(([id,, lvl])=>ins.run(demo.id, id, lvl));
+/* Один аккаунт — один профиль: режимы «заказчик/исполнитель» больше не нужны. */
+(function unifyRoles(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'roles_unified_v1'").get();
+  if(flag) return;
+
+  db.exec('BEGIN');
+  try {
+    db.prepare("UPDATE users SET role = 'user'").run();
+    db.prepare('UPDATE users SET listed = 1').run();
+    const total = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('total_specialists', ?)").run(String(total));
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('roles_unified_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Категории на главной приводим к направлениям геймдева из профиля. */
+(function unifyCategories(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'categories_gamedev_v1'").get();
+  if(flag) return;
+
+  const renameProjectCategory = {
+    'Frontend': 'Программирование',
+    'Backend': 'Программирование',
+    'Mobile': 'Программирование',
+    'DevOps': 'Программирование',
+    'Data Science': 'Программирование',
+    'Дизайн': '2D-арт и UI',
+    'Контент': 'Нарратив и локализация',
+    'Исследования': 'Геймдизайн'
+  };
+
+  db.exec('BEGIN');
+  try {
+    const upd = db.prepare('UPDATE categories SET name = ?, icon = ? WHERE id = ?');
+    seedCategories.forEach(([id, name, icon])=>upd.run(name, icon, id));
+    db.prepare("DELETE FROM categories WHERE id NOT IN ('cat1','cat2','cat3','cat4','cat5','cat6','cat7','cat8')").run();
+
+    const updProject = db.prepare('UPDATE projects SET category = ? WHERE category = ?');
+    Object.entries(renameProjectCategory).forEach(([from, to])=>updProject.run(to, from));
+
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('categories_gamedev_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Приводим теги уже существующих проектов к геймдев-каталогу.
+   Старые теги (PHP, React, DevOps…) заменяются на теги из category_tags. */
+(function normalizeProjectTags(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'project_tags_gamedev_v1'").get();
+  if(flag) return;
+
+  const legacyTagMap = {
+    'PHP': 'C#', 'Рефакторинг': 'Оптимизация', 'PostgreSQL': 'C#', 'DevOps': 'Оптимизация',
+    'React': 'Unity', 'Framer Motion': 'Анимация', 'Landing': 'Прототип',
+    'Брендинг': 'Концепт-арт', 'Логотип': 'Иконки', 'Иллюстрация': 'Спрайты', 'Иллюстрации': 'Спрайты',
+    'AWS': 'Мультиплеер', 'Kubernetes': 'Мультиплеер', 'Terraform': 'Оптимизация', 'Мониторинг': 'Оптимизация',
+    'UX-исследования': 'Механики', 'Интервью': 'Механики', 'Аналитика': 'Баланс',
+    'React Native': 'Unity', 'iOS': 'Unity', 'Android': 'Unity', 'Push': 'Мультиплеер',
+    'Копирайтинг': 'Сценарий', 'SMM': 'Маркетинг', 'Технический блог': 'Документация',
+    'Python': 'C#', 'PyTorch': 'C#', 'MLOps': 'C++',
+    'Адаптивность': 'UI/UX', 'Анимации': 'Анимация', 'Дизайн': 'UI/UX', 'Соцсети': 'Маркетинг'
+  };
+  const catalog = db.prepare('SELECT tag FROM category_tags ORDER BY sort, tag').all().map(r=>r.tag);
+  const catalogSet = new Set(catalog);
+  const fallback = ['Unity', 'Механики', 'Прототип', 'UI/UX', 'Анимация', 'Оптимизация', 'Баланс', 'Документация'];
+
+  const projects = db.prepare('SELECT id FROM projects').all();
+  const selectTags = db.prepare('SELECT tag FROM project_tags WHERE project_id = ? ORDER BY rowid');
+  const deleteTags = db.prepare('DELETE FROM project_tags WHERE project_id = ?');
+  const insertTag = db.prepare('INSERT OR IGNORE INTO project_tags (project_id, tag) VALUES (?,?)');
+
+  db.exec('BEGIN');
+  try {
+    projects.forEach(p=>{
+      const current = selectTags.all(p.id).map(r=>r.tag);
+      if(!current.length) return;
+      const result = [];
+      let fi = 0;
+      current.forEach(tag=>{
+        let mapped = catalogSet.has(tag) ? tag : legacyTagMap[tag];
+        if(mapped && !catalogSet.has(mapped)) mapped = null;
+        if(!mapped){
+          mapped = fallback[fi % fallback.length];
+          fi++;
+        }
+        if(!result.includes(mapped)) result.push(mapped);
+      });
+      deleteTags.run(p.id);
+      result.slice(0, 8).forEach(tag=>insertTag.run(p.id, tag));
+    });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('project_tags_gamedev_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Категории и теги услуг — из той же геймдев-таксономии. */
+(function normalizeServiceTaxonomy(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'services_taxonomy_v1'").get();
+  if(flag) return;
+
+  const categories = db.prepare('SELECT name FROM categories ORDER BY sort').all().map(r=>r.name);
+  const categorySet = new Set(categories);
+  const catalogRows = db.prepare('SELECT category, tag FROM category_tags ORDER BY sort, tag').all();
+  const catalogSet = new Set(catalogRows.map(r=>r.tag));
+  const defaultTags = {
+    'Программирование': ['Unity', 'C#', 'Прототип'],
+    'Геймдизайн': ['Механики', 'Баланс', 'Экономика'],
+    '2D-арт и UI': ['UI/UX', 'Спрайты', 'Иконки'],
+    '3D и анимация': ['Моделирование', 'Анимация', 'Текстуры'],
+    'Звук и музыка': ['Саундтрек', 'SFX', 'Аудиомикс'],
+    'Нарратив и локализация': ['Сценарий', 'Лор', 'Диалоги'],
+    'QA и плейтесты': ['Плейтест', 'Баг-репорты', 'Регрессия'],
+    'Продюсирование': ['Планирование', 'Комьюнити', 'Документация']
+  };
+
+  const services = db.prepare('SELECT id, user_id, category, tags FROM services').all();
+  const userSkill = db.prepare(`
+    SELECT s.name FROM user_skills us JOIN skills s ON s.id = us.skill_id
+    WHERE us.user_id = ? ORDER BY s.sort LIMIT 1
+  `);
+  const update = db.prepare('UPDATE services SET category = ?, tags = ? WHERE id = ?');
+
+  db.exec('BEGIN');
+  try {
+    services.forEach(service=>{
+      let category = categorySet.has(service.category) ? service.category : '';
+      if(!category){
+        const skill = userSkill.get(service.user_id);
+        category = skill && categorySet.has(skill.name) ? skill.name : 'Программирование';
+      }
+      let tags = parseTagList(service.tags).filter(t=>catalogSet.has(t));
+      if(!tags.length) tags = defaultTags[category] || ['Прототип'];
+      update.run(category, JSON.stringify(tags.slice(0, 8)), service.id);
+    });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('services_taxonomy_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Демонстрационные проекты переводим на геймдев-тематику. */
+(function unifyProjectContent(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'projects_gamedev_content_v1'").get();
+  if(flag) return;
+
+  const items = [
+    {
+      old:'Восстановить работу легаси-портала на PHP',
+      title:'Собрать вертикальный срез игры на Unity',
+      description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',
+      category:'Программирование', budget:280000, difficulty:5, deadline:45,
+      tags:['Unity','C#','Прототип','Оптимизация']
+    },
+    {
+      old:'Доработать лендинг — страдает конверсия',
+      title:'Доработать боевую систему — страдает баланс',
+      description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',
+      category:'Геймдизайн', budget:65000, difficulty:3, deadline:12,
+      tags:['Механики','Баланс','Анимация']
+    },
+    {
+      old:'Разработать фирменный стиль для нового бренда',
+      title:'Разработать визуальный стиль для инди-игры',
+      description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',
+      category:'2D-арт и UI', budget:38000, difficulty:2, deadline:7,
+      tags:['Концепт-арт','Иконки','Спрайты']
+    },
+    {
+      old:'Подготовить инфраструктуру к пиковому трафику',
+      title:'Настроить выделенные серверы для мультиплеера',
+      description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',
+      category:'Программирование', budget:145000, difficulty:4, deadline:21,
+      tags:['Мультиплеер','Оптимизация','C++']
+    },
+    {
+      old:'Провести UX-исследование пользователей',
+      title:'Провести плейтест и собрать обратную связь',
+      description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',
+      category:'QA и плейтесты', budget:72000, difficulty:3, deadline:18,
+      tags:['Плейтест','Механики','Баланс']
+    },
+    {
+      old:'Разработать мобильное приложение-компаньон',
+      title:'Портировать игру на мобильные устройства',
+      description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',
+      category:'Программирование', budget:210000, difficulty:4, deadline:60,
+      tags:['Unity','Мультиплеер','Оптимизация']
+    },
+    {
+      old:'Написать серию статей для блога',
+      title:'Написать лор и диалоги для RPG',
+      description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',
+      category:'Нарратив и локализация', budget:24000, difficulty:2, deadline:10,
+      tags:['Сценарий','Лор','Диалоги']
+    },
+    {
+      old:'Построить модель предсказания оттока клиентов',
+      title:'Собрать систему экономики и прогрессии',
+      description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',
+      category:'Геймдизайн', budget:195000, difficulty:5, deadline:35,
+      tags:['Экономика','Баланс','Планирование']
     }
+  ];
 
-    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('demo_basic_skills_v1', '1')").run();
+  const find = db.prepare('SELECT id FROM projects WHERE title = ?');
+  const update = db.prepare(`
+    UPDATE projects SET title = ?, description = ?, category = ?, budget = ?, difficulty = ?, deadline_days = ?
+    WHERE id = ?
+  `);
+  const clearTags = db.prepare('DELETE FROM project_tags WHERE project_id = ?');
+  const insertTag = db.prepare('INSERT OR IGNORE INTO project_tags (project_id, tag) VALUES (?,?)');
+
+  db.exec('BEGIN');
+  try {
+    items.forEach(item=>{
+      const row = find.get(item.old);
+      if(!row) return;
+      update.run(item.title, item.description, item.category, item.budget, item.difficulty, item.deadline, row.id);
+      clearTags.run(row.id);
+      item.tags.forEach(tag=>insertTag.run(row.id, tag));
+    });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('projects_gamedev_content_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Демо-профили и отзывы переводим на геймдев-роли. */
+(function unifyDemoRoles(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'gamedev_roles_v1'").get();
+  if(flag) return;
+
+  const roles = [
+    ['@codeblade', 'Unity-разработчик', 'Unity-разработчик с 9-летним опытом. Собираю вертикальные срезы и оптимизирую сборки.'],
+    ['@miravex', 'UI-дизайнер', 'UI-дизайнер игровых интерфейсов. Делаю читаемый HUD и удобные меню.'],
+    ['@grimforge', 'Сетевой программист', 'Мультиплеер и серверная логика: синхронизация, матчмейкинг, оптимизация.'],
+    ['@liennight', 'QA-инженер', 'Плейтесты, баг-репорты и регрессия. Проверяю игры до релиза.'],
+    ['@orikbard', 'Нарративный дизайнер', 'Пишу лор, сценарии и диалоги. Помогаю миру игры звучать цельно.'],
+    ['@selenaml', 'Геймдизайнер', 'Баланс, экономика и прогрессия. Считаю метрики и собираю понятные правила.'],
+    ['@you', 'Unity-разработчик', 'Молодой специалист, начинаю свой путь в геймдеве. Берусь за задачи средней сложности.']
+  ];
+  const updateUser = db.prepare('UPDATE users SET specialization = ?, bio = ? WHERE handle = ?');
+  const updateReview = db.prepare('UPDATE reviews SET project = ? WHERE project = ?');
+  const fixCorrupted = db.prepare("UPDATE users SET specialization = 'Продюсер' WHERE specialization LIKE '%?%'");
+  const updateService = db.prepare(`
+    UPDATE services SET title = ?, description = ?, category = ?, tags = ?
+    WHERE title = ? AND user_id = (SELECT id FROM users WHERE handle = '@you')
+  `);
+
+  db.exec('BEGIN');
+  try {
+    roles.forEach(([handle, specialization, bio])=> updateUser.run(specialization, bio, handle));
+    fixCorrupted.run();
+    updateReview.run('Вертикальный срез игры на Unity', 'Рефакторинг ядра авторизации');
+    updateReview.run('Настройка боевой системы', 'Лендинг для нового продукта');
+    updateReview.run('Лор и диалоги для RPG', 'Серия статей для блога');
+    updateService.run(
+      'Игровой прототип на Unity',
+      'Соберу играбельный прототип: управление, базовые механики, UI и сборка под ПК. Отдам исходники и инструкцию по запуску.',
+      'Программирование', JSON.stringify(['Unity','C#','Прототип']), 'Лендинг под ключ'
+    );
+    updateService.run(
+      'Настройка мультиплеера',
+      'Подключу сетевой режим, синхронизацию игроков и лобби. Оптимизирую трафик и исправлю рассинхроны.',
+      'Программирование', JSON.stringify(['Мультиплеер','C#','Оптимизация']), 'Доработка интерфейса'
+    );
+    updateService.run(
+      'Геймдизайн-консультация',
+      'Разберу вашу игру, подскажу по механикам, балансу и экономике. Итог — конспект с рекомендациями.',
+      'Геймдизайн', JSON.stringify(['Механики','Баланс','Экономика']), 'Frontend-консультация'
+    );
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('gamedev_roles_v1', '1')").run();
     db.exec('COMMIT');
   } catch(e){
     db.exec('ROLLBACK');
@@ -451,81 +939,17 @@ seed();
   if(has > 0) return;
   const now = new Date().toISOString();
   const items = [
-    ['Лендинг под ключ', 'Соберу адаптивный лендинг на HTML, CSS и JavaScript: вёрстка по макету, анимации, подключение форм и аналитики. Отдам исходники и инструкцию по запуску.', 6500, 10],
-    ['Доработка интерфейса', 'Исправлю баги и доработаю существующий интерфейс: адаптивность, состояния, доступность, мелкие улучшения UX.', 1800, 3],
-    ['Frontend-консультация', 'Разберу ваш проект, подскажу по архитектуре компонентов, производительности и стеку. Итог — конспект с рекомендациями.', 500, 1]
+    ['Игровой прототип на Unity', 'Соберу играбельный прототип: управление, базовые механики, UI и сборка под ПК. Отдам исходники и инструкцию по запуску.', 65000, 10, 'Программирование', ['Unity', 'C#', 'Прототип']],
+    ['Настройка мультиплеера', 'Подключу сетевой режим, синхронизацию игроков и лобби. Оптимизирую трафик и исправлю рассинхроны.', 18000, 5, 'Программирование', ['Мультиплеер', 'C#', 'Оптимизация']],
+    ['Геймдизайн-консультация', 'Разберу вашу игру, подскажу по механикам, балансу и экономике. Итог — конспект с рекомендациями.', 5000, 1, 'Геймдизайн', ['Механики', 'Баланс', 'Экономика']]
   ];
-  const ins = db.prepare('INSERT INTO services (user_id, title, description, price, delivery_days, created_at) VALUES (?,?,?,?,?,?)');
-  items.forEach(([title, description, price, days])=>{
-    ins.run(demo.id, title, description, price, days, now);
+  const ins = db.prepare('INSERT INTO services (user_id, title, description, price, delivery_days, category, tags, created_at) VALUES (?,?,?,?,?,?,?,?)');
+  items.forEach(([title, description, price, days, category, tags])=>{
+    ins.run(demo.id, title, description, price, days, category, JSON.stringify(tags), now);
   });
 })();
 
-/* Демо-клиент для страницы профиля заказчика (создаётся один раз) */
-(function seedDemoClient(){
-  const existing = db.prepare("SELECT id FROM users WHERE role = 'client' LIMIT 1").get();
-  if(existing) return;
-
-  const now = new Date().toISOString();
-  const today = now.slice(0, 10);
-  const res = db.prepare(`
-    INSERT INTO users (name, email, password_hash, handle, role, specialization, level, xp, xp_to_next, rank,
-      rating, reviews_count, completed_projects, completed_on_time, earnings, avatar_initials, grad, is_online,
-      city, joined_at, response_time, bio, listed, created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-  `).run(
-    'Мария Соколова', 'client@freelancerpg.ru', hashPassword('client1234'), '@maria_client', 'client', 'Заказчик',
-    1, 0, 100, 0, 0, 0, 0, 0, 0, 'МС', 'grad-2', 1,
-    'Москва', today, '—',
-    'Ищу исполнителей для задач по дизайну и разработке. Ценю сроки и понятную коммуникацию.',
-    1, now
-  );
-  const clientId = Number(res.lastInsertRowid);
-
-  const insertProject = db.prepare(`
-    INSERT INTO projects (title, description, client_name, category, budget, difficulty, deadline_days, required_level, posted_at, author_id, status)
-    VALUES (?,?,?,?,?,?,?,?,?,?, 'open')
-  `);
-  const projects = [
-    {
-      title: 'Собрать лендинг для онлайн-курса',
-      description: 'Нужен адаптивный лендинг по готовому макету: первый экран, программа курса, отзывы и форма заявки. Важны аккуратная типографика и быстрая загрузка.',
-      category: 'Frontend',
-      budget: 18000,
-      difficulty: 3,
-      deadline: 14,
-      daysAgo: 2,
-      applicants: 4,
-      tags: ['React', 'Адаптивность', 'Анимации']
-    },
-    {
-      title: 'Оформить серию постов для соцсетей',
-      description: 'Нужно оформить 8 постов для запуска курса: обложки, инфографика и единый визуальный стиль. Тексты предоставлю, иллюстрации можно подобрать.',
-      category: 'Дизайн',
-      budget: 6000,
-      difficulty: 2,
-      deadline: 7,
-      daysAgo: 5,
-      applicants: 2,
-      tags: ['Дизайн', 'Соцсети', 'Иллюстрации']
-    }
-  ];
-
-  projects.forEach(p=>{
-    const postedAt = new Date(Date.now() - p.daysAgo * 86400000).toISOString();
-    const ins = insertProject.run(
-      p.title, p.description, 'Мария Соколова', p.category, p.budget, p.difficulty,
-      p.deadline, p.difficulty * 10, postedAt, clientId
-    );
-    const pid = Number(ins.lastInsertRowid);
-    db.prepare('UPDATE projects SET applicants_seed = ? WHERE id = ?').run(p.applicants, pid);
-    p.tags.forEach(tag=>{
-      db.prepare('INSERT OR IGNORE INTO project_tags (project_id, tag) VALUES (?,?)').run(pid, tag);
-    });
-    db.prepare('UPDATE categories SET projects_count = projects_count + 1 WHERE name = ?').run(p.category);
-  });
-  db.prepare("UPDATE settings SET value = CAST(value AS INTEGER) + ? WHERE key = 'active_projects'").run(projects.length);
-})();
+/* Демо-заказчик убран: роли заказчик/исполнитель больше не используются. */
 
 /* ---------- Сериализация ---------- */
 function camelStats(){
@@ -562,9 +986,10 @@ function mapUser(row, includeEmail){
     rank: row.rank,
     rating: row.rating,
     reviewsCount: row.reviews_count,
-    completedProjects: row.completed_projects,
-    completedOnTime: row.completed_on_time,
-    earnings: row.earnings,
+    completedProjects: includeEmail ? row.completed_projects : undefined,
+    completedOnTime: includeEmail ? row.completed_on_time : undefined,
+    earnings: includeEmail ? row.earnings : undefined,
+    balance: includeEmail ? row.balance : undefined,
     avatarInitials: row.avatar_initials || '',
     grad: row.grad,
     isOnline: !!row.is_online,
@@ -586,6 +1011,21 @@ function getCategories(){
   return db.prepare('SELECT id, name, icon, projects_count AS projectsCount FROM categories ORDER BY sort').all();
 }
 
+function getTagCatalog(){
+  const rows = db.prepare(`
+    SELECT ct.category, ct.tag
+    FROM category_tags ct
+    LEFT JOIN categories c ON c.name = ct.category
+    ORDER BY c.sort, ct.sort, ct.tag
+  `).all();
+  const grouped = new Map();
+  rows.forEach(row=>{
+    if(!grouped.has(row.category)) grouped.set(row.category, []);
+    grouped.get(row.category).push(row.tag);
+  });
+  return [...grouped.entries()].map(([category, tags])=>({ category, tags }));
+}
+
 function getAchievements(){
   return db.prepare('SELECT id, name, description, icon, unlocked_count AS unlockedCount FROM achievements ORDER BY sort').all();
 }
@@ -595,12 +1035,23 @@ function getSkills(){
 }
 
 function getProjects(userId){
-  const rows = db.prepare('SELECT * FROM projects ORDER BY datetime(posted_at) DESC, id DESC').all();
+  const uid = userId ? Number(userId) : 0;
+  const rows = db.prepare(`
+    SELECT p.*,
+      (SELECT COUNT(*) FROM project_members m WHERE m.project_id = p.id) AS members_count,
+      (SELECT m.role FROM project_members m WHERE m.project_id = p.id AND m.user_id = ?) AS my_role
+    FROM projects p
+    WHERE p.visibility = 'public'
+       OR p.author_id = ?
+       OR EXISTS (SELECT 1 FROM project_members m WHERE m.project_id = p.id AND m.user_id = ?)
+    ORDER BY datetime(p.posted_at) DESC, p.id DESC
+  `).all(uid, uid, uid);
   const tagStmt = db.prepare('SELECT tag FROM project_tags WHERE project_id = ? ORDER BY rowid');
   const appStmt = db.prepare('SELECT COUNT(*) AS c FROM applications WHERE project_id = ?');
   const mineStmt = db.prepare('SELECT 1 AS c FROM applications WHERE project_id = ? AND user_id = ?');
   return rows.map(row=>{
     const applicants = row.applicants_seed + appStmt.get(row.id).c;
+    const isMine = !!uid && Number(row.author_id) === uid;
     return {
       id: String(row.id),
       title: row.title,
@@ -608,21 +1059,153 @@ function getProjects(userId){
       clientName: row.client_name,
       category: row.category,
       budget: row.budget,
-      difficulty: row.difficulty,
+      xpReward: projectXpReward(row.category, row.budget).xp,
       applicantsCount: applicants,
       deadlineDays: row.deadline_days,
       tags: tagStmt.all(row.id).map(r=>r.tag),
       postedAt: row.posted_at,
       requiredLevel: row.required_level,
       status: row.status,
-      isMine: !!userId && Number(row.author_id) === Number(userId),
-      applied: !!userId && !!mineStmt.get(row.id, userId)
+      visibility: row.visibility || 'public',
+      membersCount: row.members_count,
+      myRole: isMine ? OWNER_ROLE : (row.my_role || null),
+      isMine,
+      isMember: isMine || !!row.my_role,
+      canChat: isMine || !!row.my_role,
+      applied: !!uid && !!mineStmt.get(row.id, uid)
     };
   });
 }
 
+/* ---------- Заказы (мини-поручения одному исполнителю) ---------- */
+function mapOrderRow(row, userId){
+  const uid = userId ? Number(userId) : 0;
+  return {
+    id: String(row.id),
+    title: row.title,
+    description: row.description,
+    clientName: row.client_name,
+    category: row.category,
+    budget: row.budget,
+    deadlineDays: row.deadline_days,
+    postedAt: row.posted_at,
+    status: row.status,
+    tags: db.prepare('SELECT tag FROM order_tags WHERE order_id = ? ORDER BY rowid').all(row.id).map(r=>r.tag),
+    authorId: row.author_id ? String(row.author_id) : null,
+    assigneeId: row.assignee_id ? String(row.assignee_id) : null,
+    assigneeName: row.assignee_name || '',
+    assigneeHandle: row.assignee_handle || '',
+    assigneeInitials: row.assignee_initials || '',
+    assigneeGrad: row.assignee_grad || 'grad-1',
+    isMine: !!uid && Number(row.author_id) === uid,
+    isAssignee: !!uid && Number(row.assignee_id) === uid
+  };
+}
+
+function getOrders(userId){
+  const uid = userId ? Number(userId) : 0;
+  const rows = db.prepare(`
+    SELECT o.*, s.name AS assignee_name, s.handle AS assignee_handle,
+           s.avatar_initials AS assignee_initials, s.grad AS assignee_grad
+    FROM orders o
+    LEFT JOIN users s ON s.id = o.assignee_id
+    ORDER BY datetime(o.posted_at) DESC, o.id DESC
+  `).all();
+  return rows.map(row=>mapOrderRow(row, uid));
+}
+
+function getOrderById(id, userId){
+  const row = db.prepare(`
+    SELECT o.*, s.name AS assignee_name, s.handle AS assignee_handle,
+           s.avatar_initials AS assignee_initials, s.grad AS assignee_grad
+    FROM orders o
+    LEFT JOIN users s ON s.id = o.assignee_id
+    WHERE o.id = ?
+  `).get(id);
+  return row ? mapOrderRow(row, userId) : null;
+}
+
+function createOrder(userId, data){
+  const user = findUserById(userId);
+  if(!user) throw httpError(401, 'Требуется вход.');
+
+  const title = String(data.title || '').trim();
+  const description = String(data.description || '').trim();
+  const category = String(data.category || '').trim();
+  const budget = Number(data.budget);
+  const deadline = Number(data.deadlineDays);
+
+  if(title.length < 5) throw httpError(400, 'Название — минимум 5 символов.');
+  if(title.length > 120) throw httpError(400, 'Название — максимум 120 символов.');
+  if(description.length < 10) throw httpError(400, 'Описание — минимум 10 символов.');
+  if(description.length > 800) throw httpError(400, 'Описание — максимум 800 символов.');
+  if(!db.prepare('SELECT 1 AS c FROM categories WHERE name = ?').get(category)) throw httpError(400, 'Выберите категорию.');
+  if(!Number.isFinite(budget) || budget < 100 || budget > 500000) throw httpError(400, 'Бюджет заказа — от 100 до 500 000 ₽.');
+  if(!Number.isFinite(deadline) || deadline < 1 || deadline > 30) throw httpError(400, 'Срок заказа — от 1 до 30 дней.');
+
+  const tags = Array.isArray(data.tags)
+    ? [...new Set(data.tags.map(t=>String(t).trim()).filter(Boolean))].slice(0, 5)
+    : [];
+
+  const now = new Date().toISOString();
+  db.exec('BEGIN');
+  try {
+    const res = db.prepare(`
+      INSERT INTO orders (title, description, client_name, category, budget, deadline_days, posted_at, author_id, status)
+      VALUES (?,?,?,?,?,?,?,?, 'open')
+    `).run(title, description, user.name, category, Math.round(budget), Math.round(deadline), now, user.id);
+    const oid = Number(res.lastInsertRowid);
+    tags.forEach(tag=>{
+      db.prepare('INSERT OR IGNORE INTO order_tags (order_id, tag) VALUES (?,?)').run(oid, tag);
+    });
+    db.exec('COMMIT');
+    return getOrderById(oid, userId);
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+function takeOrder(orderId, userId){
+  const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  if(!order) throw httpError(404, 'Заказ не найден.');
+  if(Number(order.author_id) === Number(userId)) throw httpError(400, 'Нельзя взять собственный заказ.');
+  if(order.status !== 'open') throw httpError(409, 'Заказ уже взят или закрыт.');
+
+  const now = new Date().toISOString();
+  db.prepare("UPDATE orders SET assignee_id = ?, status = 'taken', taken_at = ? WHERE id = ? AND status = 'open'")
+    .run(userId, now, orderId);
+  return getOrderById(orderId, userId);
+}
+
+function updateOrderStatus(orderId, status, userId){
+  const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  if(!order) throw httpError(404, 'Заказ не найден.');
+
+  const isAuthor = Number(order.author_id) === Number(userId);
+  const isAssignee = Number(order.assignee_id) === Number(userId);
+
+  if(status === 'completed'){
+    if(!isAuthor && !isAssignee) throw httpError(403, 'Завершить заказ может только заказчик или исполнитель.');
+    if(order.status === 'cancelled') throw httpError(409, 'Отменённый заказ нельзя завершить.');
+    if(order.status === 'completed') return getOrderById(orderId, userId);
+    const now = new Date().toISOString();
+    db.prepare("UPDATE orders SET status = 'completed', completed_at = ? WHERE id = ?").run(now, orderId);
+    return getOrderById(orderId, userId);
+  }
+
+  if(status === 'cancelled'){
+    if(!isAuthor) throw httpError(403, 'Отменить заказ может только заказчик.');
+    if(order.status === 'completed') throw httpError(409, 'Завершённый заказ нельзя отменить.');
+    db.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?").run(orderId);
+    return getOrderById(orderId, userId);
+  }
+
+  throw httpError(400, 'Неизвестный статус заказа.');
+}
+
 function getSpecialists(){
-  const rows = db.prepare("SELECT * FROM users WHERE role = 'specialist' AND listed = 1 ORDER BY rank ASC, id ASC").all();
+  const rows = db.prepare("SELECT * FROM users WHERE listed = 1 ORDER BY rank ASC, id ASC").all();
   return rows.map(mapUser);
 }
 
@@ -640,7 +1223,7 @@ function getAppliedIds(userId){
 function getServices(userId){
   if(!userId) return [];
   return db.prepare(`
-    SELECT id, title, description, price, delivery_days AS deliveryDays, created_at AS createdAt
+    SELECT id, title, description, price, delivery_days AS deliveryDays, category, tags, created_at AS createdAt
     FROM services WHERE user_id = ? ORDER BY id DESC
   `).all(userId).map(r=>({
     id: String(r.id),
@@ -648,13 +1231,15 @@ function getServices(userId){
     description: r.description,
     price: r.price,
     deliveryDays: r.deliveryDays,
+    category: r.category || '',
+    tags: parseTagList(r.tags),
     createdAt: r.createdAt
   }));
 }
 
 function getAllServices(){
   return db.prepare(`
-    SELECT s.id, s.title, s.description, s.price, s.delivery_days AS deliveryDays,
+    SELECT s.id, s.title, s.description, s.price, s.delivery_days AS deliveryDays, s.category, s.tags,
            u.id AS userId, u.name AS userName, u.handle, u.specialization,
            u.level, u.avatar_initials AS initials, u.grad, u.rating, u.is_online AS isOnline
     FROM services s JOIN users u ON u.id = s.user_id
@@ -665,6 +1250,8 @@ function getAllServices(){
     description: r.description,
     price: r.price,
     deliveryDays: r.deliveryDays,
+    category: r.category || '',
+    tags: parseTagList(r.tags),
     userId: String(r.userId),
     userName: r.userName,
     handle: r.handle || '',
@@ -712,13 +1299,18 @@ function getBootstrap(userId){
     categories: getCategories(),
     achievements: getAchievements(),
     projects: getProjects(userId),
+    orders: getOrders(userId),
     specialists: getSpecialists(),
     reviews: row ? getReviews(row.id) : [],
     appliedProjectIds: getAppliedIds(userId),
     services: row ? getServices(row.id) : [],
     serviceOffers: getAllServices(),
     myApplications: row ? getMyApplications(row.id) : [],
-    skills: getSkills()
+    skills: getSkills(),
+    tagCatalog: getTagCatalog(),
+    projectRoles: PROJECT_ROLES,
+    chats: row ? getChats(row.id) : [],
+    projectChats: row ? getProjectChats(row.id) : []
   };
 }
 
@@ -738,13 +1330,12 @@ function findUserByHandle(handle){
   return db.prepare('SELECT * FROM users WHERE lower(handle) = lower(?)').get(handle);
 }
 
-function createUser({name, firstName, lastName, nickname, email, password, role}){
+function createUser({name, firstName, lastName, nickname, email, password}){
   const first = String(firstName === undefined || firstName === null ? '' : firstName).trim();
   const last = String(lastName === undefined || lastName === null ? '' : lastName).trim();
   const nick = normalizeNickname(nickname);
   email = String(email || '').trim().toLowerCase();
   password = String(password || '');
-  role = role === 'client' ? 'client' : 'specialist';
 
   let fullName;
   if(first || last){
@@ -769,8 +1360,8 @@ function createUser({name, firstName, lastName, nickname, email, password, role}
 
   const now = new Date().toISOString();
   const today = now.slice(0,10);
-  const rankRow = db.prepare("SELECT COALESCE(MAX(rank), 0) + 1 AS next FROM users WHERE role = 'specialist'").get();
-  const rank = role === 'specialist' ? rankRow.next : 0;
+  const rankRow = db.prepare('SELECT COALESCE(MAX(rank), 0) + 1 AS next FROM users').get();
+  const rank = rankRow.next;
   const grads = ['grad-1','grad-2','grad-3','grad-4','grad-5','grad-6'];
   const grad = grads[Math.floor(Math.random() * grads.length)];
 
@@ -780,14 +1371,12 @@ function createUser({name, firstName, lastName, nickname, email, password, role}
       city, joined_at, response_time, bio, listed, created_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).run(
-    fullName, email, hashPassword(password), handle, role, '', 1, 0, 100, rank,
+    fullName, email, hashPassword(password), handle, 'user', '', 1, 0, 100, rank,
     0, 0, 0, 0, 0, initialsOf(fullName), grad, 1,
-    '', today, '—', '', role === 'specialist' ? 1 : 0, now
+    '', today, '—', '', 1, now
   );
 
-  if(role === 'specialist'){
-    db.prepare("UPDATE settings SET value = CAST(value AS INTEGER) + 1 WHERE key = 'total_specialists'").run();
-  }
+  db.prepare("UPDATE settings SET value = CAST(value AS INTEGER) + 1 WHERE key = 'total_specialists'").run();
 
   return Number(res.lastInsertRowid);
 }
@@ -823,10 +1412,11 @@ function applyToProject(userId, projectId){
   const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
   if(!project) throw httpError(404, 'Заказ не найден.');
   if(project.status !== 'open') throw httpError(400, 'Заказ больше не принимает отклики.');
+  if((project.visibility || 'public') === 'private') throw httpError(400, 'Это закрытый проект — отклики недоступны.');
   const user = findUserById(userId);
   if(!user) throw httpError(401, 'Требуется вход.');
   if(project.author_id && Number(project.author_id) === Number(userId)) throw httpError(400, 'Это ваш собственный заказ — откликнуться нельзя.');
-  if(user.level < project.required_level) throw httpError(403, 'Нужен уровень ' + project.required_level + '.');
+  if(db.prepare('SELECT 1 AS c FROM project_members WHERE project_id = ? AND user_id = ?').get(projectId, userId)) throw httpError(400, 'Вы уже участник этого проекта.');
 
   const exists = db.prepare('SELECT 1 AS c FROM applications WHERE project_id = ? AND user_id = ?').get(projectId, userId);
   if(exists) throw httpError(409, 'Вы уже откликнулись на этот заказ.');
@@ -838,6 +1428,11 @@ function applyToProject(userId, projectId){
   return { applicantsCount: count, applied: true };
 }
 
+function normalizeProjectRole(role){
+  const value = String(role || '').trim();
+  return PROJECT_ROLES.includes(value) ? value : 'Участник';
+}
+
 function createProject(userId, data){
   const user = findUserById(userId);
   if(!user) throw httpError(401, 'Требуется вход.');
@@ -847,29 +1442,56 @@ function createProject(userId, data){
   const category = String(data.category || '').trim();
   const budget = Number(data.budget);
   const deadline = Number(data.deadlineDays);
-  const difficulty = Number(data.difficulty);
+  const visibility = data.visibility === 'private' ? 'private' : 'public';
 
   if(title.length < 5) throw httpError(400, 'Название — минимум 5 символов.');
+  if(title.length > 120) throw httpError(400, 'Название — максимум 120 символов.');
   if(description.length < 20) throw httpError(400, 'Описание — минимум 20 символов.');
+  if(description.length > 1200) throw httpError(400, 'Описание — максимум 1200 символов.');
   if(!db.prepare('SELECT 1 AS c FROM categories WHERE name = ?').get(category)) throw httpError(400, 'Выберите категорию.');
   if(!Number.isFinite(budget) || budget < 100 || budget > 10000000) throw httpError(400, 'Укажите бюджет от 100 до 10 000 000 ₽.');
   if(!Number.isFinite(deadline) || deadline < 1 || deadline > 365) throw httpError(400, 'Срок — от 1 до 365 дней.');
-  if(!Number.isFinite(difficulty) || difficulty < 1 || difficulty > 5) throw httpError(400, 'Сложность — от 1 до 5.');
 
-  const tags = Array.isArray(data.tags) ? data.tags.map(t=>String(t).trim()).filter(Boolean).slice(0,5) : [];
+  const tags = Array.isArray(data.tags)
+    ? [...new Set(data.tags.map(t=>String(t).trim()).filter(Boolean))].slice(0, 8)
+    : [];
+
+  const invites = Array.isArray(data.members) ? data.members : [];
+  const preparedInvites = [];
+  const seen = new Set();
+  for(const item of invites){
+    const nickname = normalizeNickname(item && (item.nickname || item.handle));
+    if(!nickname || seen.has(nickname)) continue;
+    seen.add(nickname);
+    preparedInvites.push({ nickname, role: normalizeProjectRole(item && item.role) });
+  }
+
   const now = new Date().toISOString();
 
   db.exec('BEGIN');
   try {
     const res = db.prepare(`
-      INSERT INTO projects (title, description, client_name, category, budget, difficulty, deadline_days, required_level, posted_at, author_id, status)
-      VALUES (?,?,?,?,?,?,?,?,?,?, 'open')
-    `).run(title, description, user.name, category, Math.round(budget), difficulty, deadline, difficulty * 10, now, user.id);
+      INSERT INTO projects (title, description, client_name, category, budget, difficulty, deadline_days, required_level, posted_at, author_id, status, visibility)
+      VALUES (?,?,?,?,?,?,?,?,?,?, 'open', ?)
+    `).run(title, description, user.name, category, Math.round(budget), 0, deadline, 0, now, user.id, visibility);
 
     const pid = Number(res.lastInsertRowid);
+
+    db.prepare('INSERT OR IGNORE INTO project_members (project_id, user_id, role, invited_by, created_at) VALUES (?,?,?,?,?)')
+      .run(pid, user.id, OWNER_ROLE, user.id, now);
+
     tags.forEach(tag=>{
       db.prepare('INSERT OR IGNORE INTO project_tags (project_id, tag) VALUES (?,?)').run(pid, tag);
     });
+
+    const insertMember = db.prepare('INSERT OR IGNORE INTO project_members (project_id, user_id, role, invited_by, created_at) VALUES (?,?,?,?,?)');
+    for(const invite of preparedInvites){
+      const target = findUserByHandle('@' + invite.nickname);
+      if(!target) throw httpError(404, 'Пользователь @' + invite.nickname + ' не найден.');
+      if(Number(target.id) === Number(user.id)) continue;
+      insertMember.run(pid, target.id, invite.role, user.id, now);
+    }
+
     db.prepare('UPDATE categories SET projects_count = projects_count + 1 WHERE name = ?').run(category);
     db.prepare("UPDATE settings SET value = CAST(value AS INTEGER) + 1 WHERE key = 'active_projects'").run();
     db.exec('COMMIT');
@@ -961,6 +1583,7 @@ function createService(userId, data){
 
   const title = String(data.title || '').trim();
   const description = String(data.description || '').trim();
+  const category = String(data.category || '').trim();
   const price = Number(data.price);
   const days = Number(data.deliveryDays);
 
@@ -968,11 +1591,17 @@ function createService(userId, data){
   if(title.length > 100) throw httpError(400, 'Название услуги слишком длинное.');
   if(description.length < 10) throw httpError(400, 'Описание услуги — минимум 10 символов.');
   if(description.length > 600) throw httpError(400, 'Описание услуги — максимум 600 символов.');
+  if(!db.prepare('SELECT 1 AS c FROM categories WHERE name = ?').get(category)) throw httpError(400, 'Выберите категорию услуги.');
   if(!Number.isFinite(price) || price < 50 || price > 1000000) throw httpError(400, 'Цена — от 50 до 1 000 000 ₽.');
   if(!Number.isFinite(days) || days < 1 || days > 365) throw httpError(400, 'Срок — от 1 до 365 дней.');
 
-  db.prepare('INSERT INTO services (user_id, title, description, price, delivery_days, created_at) VALUES (?,?,?,?,?,?)')
-    .run(userId, title, description, Math.round(price), Math.round(days), new Date().toISOString());
+  const catalog = new Set(db.prepare('SELECT tag FROM category_tags').all().map(r=>r.tag));
+  const tags = Array.isArray(data.tags)
+    ? [...new Set(data.tags.map(t=>String(t).trim()).filter(t=>catalog.has(t)))].slice(0, 8)
+    : [];
+
+  db.prepare('INSERT INTO services (user_id, title, description, price, delivery_days, category, tags, created_at) VALUES (?,?,?,?,?,?,?,?)')
+    .run(userId, title, description, Math.round(price), Math.round(days), category, JSON.stringify(tags), new Date().toISOString());
   return { services: getServices(userId) };
 }
 
@@ -984,40 +1613,154 @@ function deleteService(userId, serviceId){
   return { services: getServices(userId) };
 }
 
-function setUserRole(userId, role){
-  const user = findUserById(userId);
-  if(!user) throw httpError(401, 'Требуется вход.');
-  if(role !== 'client' && role !== 'specialist') throw httpError(400, 'Неизвестный режим аккаунта.');
-
-  if(user.role !== role){
-    if(role === 'specialist'){
-      let rank = Number(user.rank) || 0;
-      if(rank < 1){
-        rank = db.prepare("SELECT COALESCE(MAX(rank), 0) + 1 AS next FROM users WHERE role = 'specialist'").get().next;
-      }
-      const specialization = (!user.specialization || user.specialization === 'Заказчик') ? 'Специалист' : user.specialization;
-      db.prepare("UPDATE users SET role = 'specialist', listed = 1, rank = ?, specialization = ? WHERE id = ?")
-        .run(rank, specialization, userId);
-    } else {
-      db.prepare("UPDATE users SET role = 'client' WHERE id = ?").run(userId);
-    }
-  }
-
-  return getBootstrap(userId);
-}
-
 function httpError(status, message){
   const err = new Error(message);
   err.status = status;
   return err;
 }
 
+/* ---------- Проекты: участники и чат ---------- */
+function getProjectMembers(projectId){
+  return db.prepare(`
+    SELECT m.user_id AS userId, m.role, m.created_at AS joinedAt,
+           u.name, u.handle, u.specialization, u.level,
+           u.avatar_initials AS avatarInitials, u.grad
+    FROM project_members m
+    JOIN users u ON u.id = m.user_id
+    WHERE m.project_id = ?
+    ORDER BY CASE WHEN m.role = ? THEN 0 ELSE 1 END, datetime(m.created_at) ASC, m.user_id ASC
+  `).all(projectId, OWNER_ROLE).map(r=>({
+    id: String(r.userId),
+    name: r.name,
+    handle: r.handle || '',
+    specialization: r.specialization || '',
+    level: r.level,
+    avatarInitials: r.avatarInitials || 'U',
+    grad: r.grad || 'grad-1',
+    role: r.role,
+    joinedAt: r.joinedAt
+  }));
+}
+
+function getProjectMembership(projectId, userId){
+  if(!userId) return null;
+  return db.prepare('SELECT * FROM project_members WHERE project_id = ? AND user_id = ?').get(projectId, userId) || null;
+}
+
+function canAccessProject(project, userId){
+  if(!project) return false;
+  if((project.visibility || 'public') === 'public') return true;
+  if(!userId) return false;
+  if(Number(project.author_id) === Number(userId)) return true;
+  return !!getProjectMembership(project.id, userId);
+}
+
+function inviteProjectMember(projectId, userId, nickname, role){
+  const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
+  if(!project) throw httpError(404, 'Проект не найден.');
+  if(Number(project.author_id) !== Number(userId)) throw httpError(403, 'Приглашать участников может только автор проекта.');
+
+  const nick = normalizeNickname(nickname);
+  if(!nick) throw httpError(400, 'Укажите ник пользователя.');
+  const target = findUserByHandle('@' + nick);
+  if(!target) throw httpError(404, 'Пользователь @' + nick + ' не найден.');
+  if(Number(target.id) === Number(userId)) throw httpError(400, 'Вы уже владелец проекта.');
+
+  const exists = db.prepare('SELECT 1 AS c FROM project_members WHERE project_id = ? AND user_id = ?').get(projectId, target.id);
+  if(exists) throw httpError(409, 'Пользователь уже участвует в проекте.');
+
+  db.prepare('INSERT INTO project_members (project_id, user_id, role, invited_by, created_at) VALUES (?,?,?,?,?)')
+    .run(projectId, target.id, normalizeProjectRole(role), userId, new Date().toISOString());
+
+  return { members: getProjectMembers(projectId) };
+}
+
+function updateProjectMemberRole(projectId, userId, targetUserId, role){
+  const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
+  if(!project) throw httpError(404, 'Проект не найден.');
+  if(Number(project.author_id) !== Number(userId)) throw httpError(403, 'Менять роли может только автор проекта.');
+
+  const member = db.prepare('SELECT * FROM project_members WHERE project_id = ? AND user_id = ?').get(projectId, targetUserId);
+  if(!member) throw httpError(404, 'Участник не найден.');
+  if(member.role === OWNER_ROLE || Number(targetUserId) === Number(userId)) throw httpError(400, 'Роль владельца изменить нельзя.');
+
+  db.prepare('UPDATE project_members SET role = ? WHERE project_id = ? AND user_id = ?')
+    .run(normalizeProjectRole(role), projectId, targetUserId);
+  return { members: getProjectMembers(projectId) };
+}
+
+function removeProjectMember(projectId, userId, targetUserId){
+  const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
+  if(!project) throw httpError(404, 'Проект не найден.');
+  if(Number(project.author_id) !== Number(userId)) throw httpError(403, 'Удалять участников может только автор проекта.');
+
+  const member = db.prepare('SELECT * FROM project_members WHERE project_id = ? AND user_id = ?').get(projectId, targetUserId);
+  if(!member) throw httpError(404, 'Участник не найден.');
+  if(member.role === OWNER_ROLE || Number(targetUserId) === Number(userId)) throw httpError(400, 'Владельца проекта удалить нельзя.');
+
+  db.prepare('DELETE FROM project_members WHERE project_id = ? AND user_id = ?').run(projectId, targetUserId);
+  return { members: getProjectMembers(projectId) };
+}
+
+function getProjectChat(projectId, userId){
+  const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
+  if(!project) throw httpError(404, 'Проект не найден.');
+  if(!canAccessProject(project, userId)) throw httpError(403, 'Это закрытый проект.');
+  if(!getProjectMembership(projectId, userId)) throw httpError(403, 'Чат доступен только участникам проекта.');
+
+  return db.prepare(`
+    SELECT pm.id, pm.user_id AS userId, pm.text, pm.created_at AS createdAt,
+           u.name, u.handle, u.avatar_initials AS avatarInitials, u.grad
+    FROM project_messages pm
+    JOIN users u ON u.id = pm.user_id
+    WHERE pm.project_id = ?
+    ORDER BY datetime(pm.created_at) ASC, pm.id ASC
+    LIMIT 200
+  `).all(projectId).map(r=>({
+    id: String(r.id),
+    userId: String(r.userId),
+    text: r.text,
+    createdAt: r.createdAt,
+    name: r.name,
+    handle: r.handle || '',
+    avatarInitials: r.avatarInitials || 'U',
+    grad: r.grad || 'grad-1'
+  }));
+}
+
+function sendProjectMessage(projectId, userId, text){
+  const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
+  if(!project) throw httpError(404, 'Проект не найден.');
+  if(!canAccessProject(project, userId)) throw httpError(403, 'Это закрытый проект.');
+  if(!getProjectMembership(projectId, userId)) throw httpError(403, 'Писать в чат могут только участники проекта.');
+
+  const message = String(text || '').trim();
+  if(message.length < 1) throw httpError(400, 'Введите сообщение.');
+  if(message.length > 2000) throw httpError(400, 'Сообщение слишком длинное.');
+
+  db.prepare('INSERT INTO project_messages (project_id, user_id, text, created_at) VALUES (?,?,?,?)')
+    .run(projectId, userId, message, new Date().toISOString());
+  return { ok: true };
+}
+
 /* ---------- Проекты: детальная страница ---------- */
-function getProjectById(id){
+function getProjectById(id, userId){
   const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(id);
   if(!row) return null;
+
+  const uid = userId ? Number(userId) : 0;
+  const isOwner = !!uid && Number(row.author_id) === uid;
+  const membership = getProjectMembership(id, uid);
+  const visibility = row.visibility || 'public';
+
+  if(visibility === 'private' && !isOwner && !membership){
+    throw httpError(403, 'Это закрытый проект. Доступ есть только у участников.');
+  }
+
   const tags = db.prepare('SELECT tag FROM project_tags WHERE project_id = ? ORDER BY rowid').all(id).map(r=>r.tag);
   const author = row.author_id ? findUserById(row.author_id) : null;
+  const members = getProjectMembers(id);
+  const xpCalc = projectXpReward(row.category, row.budget);
   return {
     id: String(row.id),
     title: row.title,
@@ -1025,18 +1768,28 @@ function getProjectById(id){
     clientName: row.client_name,
     category: row.category,
     budget: row.budget,
-    difficulty: row.difficulty,
     deadlineDays: row.deadline_days,
     requiredLevel: row.required_level,
     tags,
     postedAt: row.posted_at,
     status: row.status,
+    visibility,
+    xpCoefficient: xpCalc.coefficient,
+    xpReward: xpCalc.xp,
+    isMine: isOwner,
+    isMember: isOwner || !!membership,
+    myRole: isOwner ? OWNER_ROLE : (membership ? membership.role : null),
+    canChat: isOwner || !!membership,
+    members,
     author: author ? mapUser(author, false) : null,
     applicantsCount: row.applicants_seed + db.prepare('SELECT COUNT(*) AS c FROM applications WHERE project_id = ?').get(id).c
   };
 }
 
-function getProjectApplications(projectId){
+function getProjectApplications(projectId, userId){
+  const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
+  if(!project) throw httpError(404, 'Проект не найден.');
+  if(Number(project.author_id) !== Number(userId)) throw httpError(403, 'Отклики видит только автор проекта.');
   return db.prepare(`
     SELECT a.id, a.message, a.created_at,
            u.id AS userId, u.name, u.handle, u.specialization, u.level, u.rating, u.avatar_initials AS avatarInitials, u.grad
@@ -1092,6 +1845,72 @@ function getMessages(userId, otherUserId, limit = 50){
   }));
 }
 
+function getChats(userId, limit = 8){
+  return db.prepare(`
+    SELECT
+      u.id,
+      u.name,
+      u.handle,
+      u.avatar_initials AS avatarInitials,
+      u.grad,
+      u.specialization,
+      (SELECT text FROM messages m2
+        WHERE (m2.from_user_id = ? AND m2.to_user_id = u.id)
+           OR (m2.to_user_id = ? AND m2.from_user_id = u.id)
+        ORDER BY datetime(m2.created_at) DESC LIMIT 1) AS lastMessage,
+      MAX(datetime(m.created_at)) AS lastAt,
+      (SELECT COUNT(*) FROM messages m3
+        WHERE m3.to_user_id = ? AND m3.from_user_id = u.id AND m3.is_read = 0) AS unread
+    FROM messages m
+    JOIN users u ON u.id = CASE WHEN m.from_user_id = ? THEN m.to_user_id ELSE m.from_user_id END
+    WHERE m.from_user_id = ? OR m.to_user_id = ?
+    GROUP BY u.id
+    ORDER BY lastAt DESC
+    LIMIT ?
+  `).all(userId, userId, userId, userId, userId, userId, limit).map(r=>({
+    id: String(r.id),
+    name: r.name,
+    handle: r.handle || '',
+    avatarInitials: r.avatarInitials || '',
+    grad: r.grad || 'grad-5',
+    specialization: r.specialization || '',
+    lastMessage: r.lastMessage || '',
+    lastAt: r.lastAt,
+    unread: Number(r.unread) || 0
+  }));
+}
+
+function getProjectChats(userId, limit = 20){
+  return db.prepare(`
+    SELECT
+      p.id,
+      p.title,
+      p.status,
+      p.visibility,
+      p.posted_at AS postedAt,
+      (SELECT text FROM project_messages pm2
+        WHERE pm2.project_id = p.id
+        ORDER BY datetime(pm2.created_at) DESC, pm2.id DESC LIMIT 1) AS lastMessage,
+      MAX(datetime(pm.created_at)) AS lastAt,
+      COUNT(pm.id) AS messageCount
+    FROM project_members mem
+    JOIN projects p ON p.id = mem.project_id
+    LEFT JOIN project_messages pm ON pm.project_id = p.id
+    WHERE mem.user_id = ?
+    GROUP BY p.id
+    ORDER BY COALESCE(MAX(datetime(pm.created_at)), datetime(p.posted_at)) DESC
+    LIMIT ?
+  `).all(userId, limit).map(r=>({
+    id: String(r.id),
+    title: r.title,
+    status: r.status || 'open',
+    visibility: r.visibility || 'public',
+    lastMessage: r.lastMessage || '',
+    lastAt: r.lastAt || r.postedAt,
+    messageCount: Number(r.messageCount) || 0
+  }));
+}
+
 function markMessagesRead(userId, otherUserId){
   db.prepare(`
     UPDATE messages SET is_read = 1
@@ -1128,13 +1947,82 @@ function getUserLevelData(userId){
   };
 }
 
+/* Опыт за проект: бюджет × коэффициент среднего бюджета категории.
+   Коэффициент = средний бюджет категории в миллионах рублей. */
+const XP_COEFFICIENT_BASE = 1000000;
+
+function categoryXpCoefficient(category){
+  const row = db.prepare('SELECT AVG(budget) AS avgBudget FROM projects WHERE category = ?').get(category);
+  const avg = Number(row && row.avgBudget) || 0;
+  return Math.min(2, Math.max(0.001, avg / XP_COEFFICIENT_BASE));
+}
+
+function projectXpReward(category, budget){
+  const coefficient = categoryXpCoefficient(category);
+  return {
+    coefficient,
+    xp: Math.max(1, Math.round(Number(budget || 0) * coefficient))
+  };
+}
+
+function applyExperience(userId, amount){
+  const row = db.prepare('SELECT level, xp, xp_to_next FROM users WHERE id = ?').get(userId);
+  if(!row) return null;
+  const gained = Math.max(0, Math.round(Number(amount) || 0));
+  let level = Number(row.level) || 1;
+  let xp = (Number(row.xp) || 0) + gained;
+  let need = Math.max(1, Number(row.xp_to_next) || 100);
+  let levelUps = 0;
+  while(xp >= need && levelUps < 100){
+    xp -= need;
+    level += 1;
+    need = Math.max(100, Math.round(need * 1.2 / 100) * 100);
+    levelUps += 1;
+  }
+  db.prepare('UPDATE users SET level = ?, xp = ?, xp_to_next = ? WHERE id = ?').run(level, xp, need, userId);
+  return { level, xp, xpToNext: need, levelUps };
+}
+
 function updateProjectStatus(projectId, status, userId){
   const project = db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
-  if(!project) throw httpError(404, 'Заказ не найден.');
-  if(Number(project.author_id) !== Number(userId)) throw httpError(403, 'Только заказчик может закрыть заказ.');
+  if(!project) throw httpError(404, 'Проект не найден.');
+  if(Number(project.author_id) !== Number(userId)) throw httpError(403, 'Только автор проекта может изменить статус.');
   if(!['open','closed','completed'].includes(status)) throw httpError(400, 'Неизвестный статус.');
+
+  const wasCompleted = project.status === 'completed';
   db.prepare('UPDATE projects SET status = ? WHERE id = ?').run(status, projectId);
-  return { id: String(projectId), status };
+
+  let xpCoefficient = null;
+  let xpReward = 0;
+  const rewards = [];
+
+  if(status === 'completed' && !wasCompleted){
+    const calc = projectXpReward(project.category, project.budget);
+    xpCoefficient = calc.coefficient;
+    xpReward = calc.xp;
+
+    const recipients = new Set();
+    if(project.author_id) recipients.add(Number(project.author_id));
+    db.prepare('SELECT user_id FROM project_members WHERE project_id = ?').all(projectId).forEach(r=>{
+      if(r.user_id) recipients.add(Number(r.user_id));
+    });
+
+    recipients.forEach(id=>{
+      const result = applyExperience(id, calc.xp);
+      if(!result) return;
+      const user = db.prepare('SELECT name FROM users WHERE id = ?').get(id);
+      rewards.push({
+        userId: String(id),
+        name: user ? user.name : '',
+        xpGained: calc.xp,
+        level: result.level,
+        levelUps: result.levelUps,
+        xpToNext: result.xpToNext
+      });
+    });
+  }
+
+  return { id: String(projectId), status, xpCoefficient, xpReward, rewards };
 }
 
 function changePassword(userId, oldPassword, newPassword){
@@ -1160,16 +2048,28 @@ module.exports = {
   deleteSession,
   applyToProject,
   createProject,
+  getOrders,
+  getOrderById,
+  createOrder,
+  takeOrder,
+  updateOrderStatus,
   createMessage,
   updateUser,
-  setUserRole,
   createService,
   deleteService,
   subscribe,
   getProjectById,
   getProjectApplications,
+  getProjectMembers,
+  inviteProjectMember,
+  updateProjectMemberRole,
+  removeProjectMember,
+  getProjectChat,
+  sendProjectMessage,
   createReview,
   getMessages,
+  getChats,
+  getProjectChats,
   markMessagesRead,
   getUnreadCount,
   getUserLevelData,

@@ -7,7 +7,7 @@
 <meta name="description" content="Создайте аккаунт на FreelanceRPG: выберите роль, заполните профиль и начните зарабатывать на фриланс-бирже." />
 <link rel="stylesheet" href="assets/fonts.css?v=3" />
 <script src="assets/lucide.min.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=27" />
+<link rel="stylesheet" href="styles.css?v=40" />
 </head>
 <body>
 <div class="app">
@@ -20,25 +20,20 @@
       </a>
 
       <nav class="nav">
-        <div class="nav-dropdown">
-          <button class="nav-btn nav-trigger" aria-expanded="false" aria-label="Категории">
-            Категории <i data-lucide="chevron-down" class="icon" style="width:1rem;height:1rem"></i>
-          </button>
-          <div class="nav-dropdown-menu">
-            <a class="nav-dropdown-item" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
-            <a class="nav-dropdown-item" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
-            <a class="nav-dropdown-item" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
-          </div>
-        </div>
+        <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Проекты</a>
+        <a class="nav-btn" href="orders.html"><i data-lucide="zap" class="icon"></i>Заказы</a>
+        <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+        <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+        <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
         <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
       </nav>
 
       <div class="header-right">
+        <a class="header-balance hidden" id="headerBalance" href="profile.html" title="Баланс" aria-label="Баланс"><i data-lucide="wallet" class="icon"></i><span id="headerBalanceValue">—</span></a>
         <a class="badge lvl-badge md" href="profile.html" id="userLevelBadge" title="Мой профиль" aria-label="Мой профиль">23</a>
         <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Сменить тему">
           <i data-lucide="sun" class="icon" id="themeIcon"></i>
         </button>
-        <button class="btn btn-primary btn-sm" id="newProjectBtn">Разместить заказ</button>
         <button class="menu-btn" id="menuBtn" aria-label="Меню">
           <i data-lucide="menu" class="icon"></i>
         </button>
@@ -46,11 +41,12 @@
     </div>
 
     <div class="mobile-menu" id="mobileMenu">
-      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Проекты</a>
+      <a class="nav-btn" href="orders.html"><i data-lucide="zap" class="icon"></i>Заказы</a>
       <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
       <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+      <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
       <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
-      <button class="btn btn-primary" id="newProjectBtnMobile" style="margin-top:.5rem">Разместить заказ</button>
     </div>
   </header>
 
@@ -72,19 +68,7 @@
 
             <form class="auth-form" id="registerForm" novalidate>
               <div class="field">
-                <span class="field-label">Кто вы?</span>
-                <div class="role-grid" role="radiogroup" aria-label="Кто вы?">
-                  <label class="role-option active">
-                    <input type="radio" name="role" value="specialist" checked />
-                    <span class="role-title"><i data-lucide="monitor" class="icon"></i>Исполнитель</span>
-                    <span class="role-desc">Беру заказы и расту в уровне</span>
-                  </label>
-                  <label class="role-option">
-                    <input type="radio" name="role" value="client" />
-                    <span class="role-title"><i data-lucide="briefcase" class="icon"></i>Заказчик</span>
-                    <span class="role-desc">Публикую заказы и ищу специалистов</span>
-                  </label>
-                </div>
+                <span class="field-label">О себе</span>
               </div>
 
               <div class="field-row">
@@ -163,7 +147,7 @@
             <p id="registerSuccessText">Добро пожаловать на FreelanceRPG!</p>
             <div class="auth-success-actions">
               <a class="btn btn-primary" href="profile.html"><i data-lucide="user" class="icon" style="width:1rem;height:1rem"></i>Открыть профиль</a>
-              <a class="btn btn-ghost" href="projects.html">Смотреть заказы</a>
+              <a class="btn btn-ghost" href="projects.html">Смотреть проекты</a>
             </div>
           </div>
         </section>
@@ -278,7 +262,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script src="assets/pixel-icons.js?v=2"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>
 

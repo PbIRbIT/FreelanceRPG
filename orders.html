@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Заказы — FreelanceRPG</title>
+<meta name="description" content="Заказы FreelanceRPG — короткие мини-поручения для одного исполнителя. Возьмите заказ и выполните его без команды и приглашений." />
+<link rel="stylesheet" href="assets/fonts.css?v=3" />
+<script src="assets/lucide.min.js?v=1"></script>
+<link rel="stylesheet" href="styles.css?v=40" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+    <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span>FreelanceRPG</span>
+      </a>
+
+      <nav class="nav">
+        <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Проекты</a>
+        <a class="nav-btn" href="orders.html"><i data-lucide="zap" class="icon"></i>Заказы</a>
+        <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+        <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+        <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
+        <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+      </nav>
+
+      <div class="header-right">
+        <a class="header-balance hidden" id="headerBalance" href="profile.html" title="Баланс" aria-label="Баланс"><i data-lucide="wallet" class="icon"></i><span id="headerBalanceValue">—</span></a>
+        <a class="badge lvl-badge md" href="profile.html" id="userLevelBadge" title="Мой профиль" aria-label="Мой профиль">23</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Сменить тему">
+          <i data-lucide="sun" class="icon" id="themeIcon"></i>
+        </button>
+        <button class="menu-btn" id="menuBtn" aria-label="Меню">
+          <i data-lucide="menu" class="icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Проекты</a>
+      <a class="nav-btn" href="orders.html"><i data-lucide="zap" class="icon"></i>Заказы</a>
+      <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+      <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+      <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
+      <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="container">
+      <div class="page-head page-head-row">
+        <div>
+          <h1>Заказы</h1>
+          <p>Мини-поручения для одного исполнителя: короткая задача, один бюджет и никакой команды. Взять заказ может только один человек.</p>
+        </div>
+        <button class="btn btn-primary" id="newOrderBtn" type="button"><i data-lucide="plus" class="icon"></i>Создать заказ</button>
+      </div>
+
+      <div class="filter-bar" id="orderFilterBar">
+        <div class="filter-group">
+          <label>Категория</label>
+          <select id="orderCategoryFilter"><option value="">Все категории</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Статус</label>
+          <select id="orderStatusFilter">
+            <option value="all">Все заказы</option>
+            <option value="open">Открытые</option>
+            <option value="taken">В работе</option>
+            <option value="completed">Завершённые</option>
+            <option value="mine">Мои заказы</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Сортировка</label>
+          <select id="orderSortFilter">
+            <option value="new">Сначала новые</option>
+            <option value="old">Сначала старые</option>
+            <option value="budget-desc">Бюджет: по убыванию</option>
+            <option value="budget-asc">Бюджет: по возрастанию</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="resetOrderFilters" title="Сбросить фильтры">Сбросить</button>
+      </div>
+
+      <div class="grid-3" id="ordersGrid"></div>
+    </div>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand-block">
+          <div class="footer-brand">
+            <span>FreelanceRPG</span>
+          </div>
+        </div>
+        <form class="footer-login hidden" id="footerLoginForm" novalidate>
+          <h4>Вход в аккаунт</h4>
+          <div class="footer-login-fields">
+            <label class="footer-login-field">
+              <span>Почта</span>
+              <input type="email" name="email" id="footerLoginEmail" autocomplete="email" placeholder="you@example.com" required />
+            </label>
+            <label class="footer-login-field">
+              <span>Пароль</span>
+              <input type="password" name="password" id="footerLoginPassword" autocomplete="current-password" placeholder="••••••••" required />
+            </label>
+          </div>
+          <p class="footer-login-error hidden" id="footerLoginError" role="alert"></p>
+          <div class="footer-login-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Войти</button>
+            <a class="footer-login-link" href="register.html">Регистрация</a>
+          </div>
+        </form>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 FreelanceRPG. Все права защищены.</p>
+        <div class="links">
+          <a href="javascript:void(0)">Условия</a>
+          <a href="javascript:void(0)">Приватность</a>
+          <a href="javascript:void(0)">Контакты</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/pixel-icons.js?v=2"></script>
+<script src="app.js?v=44"></script>
+</body>
+</html>
+
+
+

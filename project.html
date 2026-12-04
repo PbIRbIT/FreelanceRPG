@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Заказ — FreelanceRPG</title>
+<title>Проект — FreelanceRPG</title>
 <link rel="stylesheet" href="assets/fonts.css?v=3" />
 <script src="assets/lucide.min.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=27" />
+<link rel="stylesheet" href="styles.css?v=40" />
 </head>
 <body>
 <div class="app">
@@ -14,31 +14,28 @@
     <div class="container header-inner">
       <a href="index.html" class="logo"><span>FreelanceRPG</span></a>
       <nav class="nav">
-        <div class="nav-dropdown">
-          <button class="nav-btn nav-trigger" aria-expanded="false" aria-label="Категории">
-            Категории <i data-lucide="chevron-down" class="icon" style="width:1rem;height:1rem"></i>
-          </button>
-          <div class="nav-dropdown-menu">
-            <a class="nav-dropdown-item" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
-            <a class="nav-dropdown-item" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
-            <a class="nav-dropdown-item" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
-          </div>
-        </div>
+        <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Проекты</a>
+        <a class="nav-btn" href="orders.html"><i data-lucide="zap" class="icon"></i>Заказы</a>
+        <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
+        <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+        <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
         <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
       </nav>
       <div class="header-right">
+        <a class="header-balance hidden" id="headerBalance" href="profile.html" title="Баланс" aria-label="Баланс"><i data-lucide="wallet" class="icon"></i><span id="headerBalanceValue">—</span></a>
         <a class="badge lvl-badge md" href="profile.html" id="userLevelBadge" title="Мой профиль" aria-label="Мой профиль">23</a>
         <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Сменить тему"><i data-lucide="sun" class="icon" id="themeIcon"></i></button>
-        <button class="btn btn-primary btn-sm" id="newProjectBtn">Разместить заказ</button>
         <button class="menu-btn" id="menuBtn" aria-label="Меню"><i data-lucide="menu" class="icon"></i></button>
       </div>
     </div>
+
     <div class="mobile-menu" id="mobileMenu">
-      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Заказы</a>
+      <a class="nav-btn" href="projects.html"><i data-lucide="file-text" class="icon"></i>Проекты</a>
+      <a class="nav-btn" href="orders.html"><i data-lucide="zap" class="icon"></i>Заказы</a>
       <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
       <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
+      <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
       <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
-      <button class="btn btn-primary" id="newProjectBtnMobile" style="margin-top:.5rem">Разместить заказ</button>
     </div>
   </header>
 
@@ -49,6 +46,7 @@
           <div>
             <h1 id="projectTitle">Загрузка...</h1>
             <p id="projectMeta"></p>
+            <div class="project-badges" id="projectBadges"></div>
           </div>
           <div class="project-actions" id="projectActions">
             <button class="btn btn-primary btn-lg" id="projectApplyBtn" disabled><i data-lucide="send" class="icon" style="width:1.25rem;height:1.25rem"></i>Откликнуться</button>
@@ -62,13 +60,42 @@
               <div class="panel-text" id="projectDescription">—</div>
             </section>
 
+            <section class="card panel" id="projectMembersSection">
+              <div class="panel-head">
+                <h2>Участники проекта</h2>
+                <span id="projectMembersCountBadge" class="cat-count"></span>
+              </div>
+              <div class="project-members" id="projectMembersList"></div>
+              <div class="invite-builder hidden" id="projectInviteBuilder">
+                <div class="invite-controls">
+                  <input id="projectInviteNickname" maxlength="21" placeholder="@nickname" aria-label="Ник участника" />
+                  <select id="projectInviteRole" aria-label="Роль участника"></select>
+                  <button class="btn btn-primary btn-sm" id="projectInviteBtn" type="button">Пригласить</button>
+                </div>
+                <p class="modal-hint">Приглашённый сразу получит доступ к проекту и общему чату.</p>
+              </div>
+            </section>
+
+            <section class="card panel" id="projectChatSection">
+              <div class="panel-head">
+                <h2>Чат проекта</h2>
+                <span id="projectChatStatus" class="cat-count"></span>
+              </div>
+              <div class="project-chat" id="projectChatMessages"></div>
+              <div class="project-chat-composer" id="projectChatComposer">
+                <input id="projectChatInput" maxlength="2000" placeholder="Напишите участникам проекта..." disabled />
+                <button class="btn btn-primary btn-sm" id="projectChatSendBtn" type="button" disabled>Отправить</button>
+              </div>
+              <p class="empty-note hidden" id="projectChatHint"></p>
+            </section>
+
             <section class="card panel">
-              <div class="panel-head"><h2>Требования и теги</h2></div>
+              <div class="panel-head"><h2>Теги и параметры</h2></div>
               <div class="proj-tags" id="projectTags"></div>
               <div class="project-meta-list" style="margin-top:1rem;">
                 <div class="meta-row"><span><i data-lucide="clock" class="icon"></i>Срок:</span> <span id="projectDeadline">—</span></div>
-                <div class="meta-row"><span><i data-lucide="lock" class="icon"></i>Требуемый уровень:</span> <span id="projectLevel">—</span></div>
                 <div class="meta-row"><span><i data-lucide="users" class="icon"></i>Откликов:</span> <span id="projectApplicants">—</span></div>
+                <div class="meta-row"><span><i data-lucide="users" class="icon"></i>Участников:</span> <span id="projectMembersCount">—</span></div>
                 <div class="meta-row"><span><i data-lucide="circle-dot" class="icon"></i>Статус:</span> <span id="projectStatus">—</span></div>
               </div>
             </section>
@@ -85,9 +112,9 @@
               <div class="stat-box" style="text-align:center;"><i data-lucide="wallet" class="icon"></i><div class="v mono" id="projectBudget">—</div><div class="l">бюджет заказа</div></div>
             </section>
             <section class="card panel">
-              <div class="panel-head"><h2>Заказчик</h2></div>
+              <div class="panel-head"><h2>Автор заказа</h2></div>
               <div class="panel-text" id="projectClient">—</div>
-              <a class="btn btn-ghost btn-block" id="projectClientLink" href="#">Написать заказчику</a>
+              <a class="btn btn-ghost btn-block" id="projectClientLink" href="#">Написать автору</a>
             </section>
           </aside>
         </div>
@@ -104,6 +131,6 @@
 </div>
 <div class="toast-container" id="toastContainer"></div>
 <script src="assets/pixel-icons.js?v=2"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>
