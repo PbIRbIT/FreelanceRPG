@@ -1254,6 +1254,21 @@
 }
 #specAchievements.ach-mini-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 360px; /* Высота окна, после которой появится прокрутка */
+  overflow-y: auto;  /* Включает вертикальный скролл */
+  padding-right: 6px; /* Небольшой отступ, чтобы полоса прокрутки не наезжала на рамки */
+}
+#specAchievements.ach-mini-grid::-webkit-scrollbar {
+  width: 5px;
+}
+
+#specAchievements.ach-mini-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#specAchievements.ach-mini-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
 }
