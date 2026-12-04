@@ -285,6 +285,15 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, result);
   }
 
+  if (pathname === '/api/user' && method === 'GET') {
+    const url = new URL(req.url || '/', 'http://' + (req.headers.host || 'localhost'));
+    const id = url.searchParams.get('id');
+    if(!id || !/^\d+$/.test(id)) throw Object.assign(new Error('Пользователь не найден.'), { status: 404 });
+    const user = store.getPublicUser(Number(id));
+    if(!user) throw Object.assign(new Error('Пользователь не найден.'), { status: 404 });
+    return sendJson(res, 200, { user });
+  }
+
   if (pathname === '/api/me' && (method === 'PATCH' || method === 'PUT')) {
     const userId = requireUser(req);
     const body = await readBody(req);
@@ -324,6 +333,24 @@ async function handleApi(req, res, pathname) {
       throw Object.assign(new Error('Специалист не найден.'), { status: 404 });
     }
     const result = store.createMessage(userId, Number(toUserId), body.text);
+    return sendJson(res, 201, result);
+  }
+
+  if (pathname === '/api/order/chat' && method === 'GET') {
+    const userId = requireUser(req);
+    const url = new URL(req.url || '/', 'http://' + (req.headers.host || 'localhost'));
+    const id = url.searchParams.get('orderId');
+    if(!id || !/^\d+$/.test(id)) throw Object.assign(new Error('Заказ не найден.'), { status: 404 });
+    const chat = store.getOrderChat(Number(id), userId);
+    return sendJson(res, 200, chat);
+  }
+
+  if (pathname === '/api/order/chat' && method === 'POST') {
+    const userId = requireUser(req);
+    const body = await readBody(req);
+    const orderId = Number(body.orderId);
+    if(!Number.isInteger(orderId) || orderId < 1) throw Object.assign(new Error('Заказ не найден.'), { status: 404 });
+    const result = store.sendOrderMessage(orderId, userId, body.text);
     return sendJson(res, 201, result);
   }
 

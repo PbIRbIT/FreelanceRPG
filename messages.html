@@ -23,7 +23,9 @@
 .chat-section-title{padding:.5rem .5rem .25rem;font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.6;}
 .chat-empty-note{padding:.75rem .5rem;font-size:.8125rem;opacity:.7;line-height:1.5;}
 .chat-window{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:1rem;background:var(--card);}
-.chat-head{padding:.75rem 1rem;border-bottom:1px solid var(--border);font-weight:600;}
+.chat-head{padding:.75rem 1rem;border-bottom:1px solid var(--border);font-weight:600;display:flex;flex-direction:column;gap:.15rem;}
+.chat-head-title{font-weight:600;}
+.chat-head-sub{font-size:.75rem;opacity:.7;font-weight:400;}
 .chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem;}
 .chat-msg{padding:.5rem .75rem;border-radius:.75rem;max-width:80%;}
 .chat-msg.me{align-self:flex-end;background:var(--accent);color:#fff;}
@@ -95,6 +97,6 @@
 </div>
 <div class="toast-container" id="toastContainer"></div>
 <script src="assets/pixel-icons.js?v=2"></script>
-<script src="app.js?v=44"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>

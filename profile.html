@@ -7,7 +7,7 @@
 <meta name="description" content="Личный профиль FreelanceRPG: уровень, опыт, навыки, достижения, отзывы и переключение роли заказчик/исполнитель." />
 <link rel="stylesheet" href="assets/fonts.css?v=3" />
 <script src="assets/lucide.min.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=39" />
+<link rel="stylesheet" href="styles.css?v=41" />
 </head>
 <body>
 <div class="app">
@@ -114,13 +114,27 @@
               <div class="skill-level-list" id="profileSkills"></div>
             </section>
 
-            <!-- Мои заказы -->
+            <!-- Мои проекты -->
             <section class="card panel" id="profileOrdersPanel">
               <div class="panel-head">
                 <h2>Мои проекты</h2>
                 <span id="profileOrdersCount"></span>
               </div>
               <div class="app-list" id="profileOrders"></div>
+            </section>
+
+            <!-- Мои заказы -->
+            <section class="card panel" id="profileUserOrdersPanel">
+              <div class="panel-head">
+                <h2>Мои заказы</h2>
+                <span id="profileUserOrdersCount"></span>
+              </div>
+              <div class="order-tabs" id="profileOrderTabs" role="tablist" aria-label="Мои заказы">
+                <button class="order-tab active" type="button" role="tab" aria-selected="true" data-profile-order-tab="all">Все</button>
+                <button class="order-tab" type="button" role="tab" aria-selected="false" data-profile-order-tab="created">Созданные</button>
+                <button class="order-tab" type="button" role="tab" aria-selected="false" data-profile-order-tab="taken">Взятые</button>
+              </div>
+              <div class="app-list" id="profileUserOrders"></div>
             </section>
 
             <!-- О себе -->
@@ -219,7 +233,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script src="assets/pixel-icons.js?v=2"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>
 

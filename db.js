@@ -129,6 +129,16 @@ db.exec(`
     PRIMARY KEY (order_id, tag)
   );
 
+  /* Чат заказа: доступен только заказчику и назначенному исполнителю. */
+  CREATE TABLE IF NOT EXISTS order_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    is_read INTEGER NOT NULL DEFAULT 0
+  );
+
   CREATE TABLE IF NOT EXISTS project_members (
     project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1183,10 +1193,9 @@ function updateOrderStatus(orderId, status, userId){
   if(!order) throw httpError(404, 'Заказ не найден.');
 
   const isAuthor = Number(order.author_id) === Number(userId);
-  const isAssignee = Number(order.assignee_id) === Number(userId);
 
   if(status === 'completed'){
-    if(!isAuthor && !isAssignee) throw httpError(403, 'Завершить заказ может только заказчик или исполнитель.');
+    if(!isAuthor) throw httpError(403, 'Завершить заказ может только заказчик.');
     if(order.status === 'cancelled') throw httpError(409, 'Отменённый заказ нельзя завершить.');
     if(order.status === 'completed') return getOrderById(orderId, userId);
     const now = new Date().toISOString();
@@ -1202,6 +1211,137 @@ function updateOrderStatus(orderId, status, userId){
   }
 
   throw httpError(400, 'Неизвестный статус заказа.');
+}
+
+/* ---------- Чат заказа ---------- */
+function getOrderParticipant(orderId, userId){
+  const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  if(!order) throw httpError(404, 'Заказ не найден.');
+
+  const isAuthor = Number(order.author_id) === Number(userId);
+  const isAssignee = !!order.assignee_id && Number(order.assignee_id) === Number(userId);
+  if(!isAuthor && !isAssignee) throw httpError(403, 'Чат заказа доступен только заказчику и исполнителю.');
+  if(!order.assignee_id) throw httpError(409, 'Чат заказа станет доступен после назначения исполнителя.');
+
+  return { order, isAuthor, isAssignee };
+}
+
+function getOrderChat(orderId, userId){
+  const { order } = getOrderParticipant(orderId, userId);
+
+  db.prepare('UPDATE order_messages SET is_read = 1 WHERE order_id = ? AND user_id <> ? AND is_read = 0')
+    .run(orderId, userId);
+
+  const messages = db.prepare(`
+    SELECT om.id, om.user_id AS userId, om.text, om.created_at AS createdAt, om.is_read AS isRead,
+           u.name, u.handle, u.avatar_initials AS avatarInitials, u.grad
+    FROM order_messages om
+    JOIN users u ON u.id = om.user_id
+    WHERE om.order_id = ?
+    ORDER BY datetime(om.created_at) ASC, om.id ASC
+    LIMIT 200
+  `).all(orderId).map(r=>({
+    id: String(r.id),
+    userId: String(r.userId),
+    text: r.text,
+    createdAt: r.createdAt,
+    isRead: !!r.isRead,
+    name: r.name,
+    handle: r.handle || '',
+    avatarInitials: r.avatarInitials || '',
+    grad: r.grad || 'grad-1'
+  }));
+
+  const authorRow = db.prepare('SELECT id, name, handle, avatar_initials AS avatarInitials, grad FROM users WHERE id = ?').get(order.author_id);
+  const assigneeRow = order.assignee_id
+    ? db.prepare('SELECT id, name, handle, avatar_initials AS avatarInitials, grad FROM users WHERE id = ?').get(order.assignee_id)
+    : null;
+  const publicUser = (row)=> row ? {
+    id: String(row.id),
+    name: row.name,
+    handle: row.handle || '',
+    avatarInitials: row.avatarInitials || '',
+    grad: row.grad || 'grad-1'
+  } : null;
+
+  return {
+    order: {
+      id: String(order.id),
+      title: order.title,
+      status: order.status,
+      authorId: order.author_id ? String(order.author_id) : null,
+      assigneeId: order.assignee_id ? String(order.assignee_id) : null,
+      author: publicUser(authorRow),
+      assignee: publicUser(assigneeRow)
+    },
+    messages
+  };
+}
+
+function sendOrderMessage(orderId, userId, text){
+  getOrderParticipant(orderId, userId);
+
+  const message = String(text || '').trim();
+  if(message.length < 1) throw httpError(400, 'Введите сообщение.');
+  if(message.length > 2000) throw httpError(400, 'Сообщение слишком длинное.');
+
+  db.prepare('INSERT INTO order_messages (order_id, user_id, text, created_at) VALUES (?,?,?,?)')
+    .run(orderId, userId, message, new Date().toISOString());
+  return { ok: true };
+}
+
+function getOrderChats(userId, limit = 20){
+  const rows = db.prepare(`
+    SELECT
+      o.id,
+      o.title,
+      o.status,
+      o.posted_at AS postedAt,
+      o.author_id AS authorId,
+      o.assignee_id AS assigneeId,
+      CASE WHEN o.author_id = ? THEN s.name ELSE a.name END AS counterpartName,
+      CASE WHEN o.author_id = ? THEN s.handle ELSE a.handle END AS counterpartHandle,
+      CASE WHEN o.author_id = ? THEN s.avatar_initials ELSE a.avatar_initials END AS counterpartInitials,
+      CASE WHEN o.author_id = ? THEN s.grad ELSE a.grad END AS counterpartGrad,
+      (SELECT om2.text FROM order_messages om2
+        WHERE om2.order_id = o.id
+        ORDER BY datetime(om2.created_at) DESC, om2.id DESC LIMIT 1) AS lastMessage,
+      (SELECT om3.created_at FROM order_messages om3
+        WHERE om3.order_id = o.id
+        ORDER BY datetime(om3.created_at) DESC, om3.id DESC LIMIT 1) AS lastAt,
+      (SELECT COUNT(*) FROM order_messages om4
+        WHERE om4.order_id = o.id AND om4.user_id <> ? AND om4.is_read = 0) AS unread,
+      (SELECT COUNT(*) FROM order_messages om5 WHERE om5.order_id = o.id) AS messageCount
+    FROM orders o
+    LEFT JOIN users a ON a.id = o.author_id
+    LEFT JOIN users s ON s.id = o.assignee_id
+    WHERE (o.author_id = ? OR o.assignee_id = ?)
+      AND o.assignee_id IS NOT NULL
+    ORDER BY datetime(COALESCE(
+      (SELECT om6.created_at FROM order_messages om6
+        WHERE om6.order_id = o.id
+        ORDER BY datetime(om6.created_at) DESC, om6.id DESC LIMIT 1),
+      o.posted_at
+    )) DESC, o.id DESC
+    LIMIT ?
+  `).all(userId, userId, userId, userId, userId, userId, userId, limit);
+
+  return rows.map(r=>({
+    id: String(r.id),
+    title: r.title,
+    status: r.status,
+    postedAt: r.postedAt,
+    authorId: r.authorId ? String(r.authorId) : null,
+    assigneeId: r.assigneeId ? String(r.assigneeId) : null,
+    counterpartName: r.counterpartName || '',
+    counterpartHandle: r.counterpartHandle || '',
+    counterpartInitials: r.counterpartInitials || '',
+    counterpartGrad: r.counterpartGrad || 'grad-1',
+    lastMessage: r.lastMessage || '',
+    lastAt: r.lastAt || r.postedAt,
+    unread: Number(r.unread) || 0,
+    messageCount: Number(r.messageCount) || 0
+  }));
 }
 
 function getSpecialists(){
@@ -1291,6 +1431,24 @@ function findUserByEmail(email){
   return db.prepare('SELECT * FROM users WHERE email = ?').get(String(email).trim().toLowerCase());
 }
 
+function getPublicUser(id){
+  const row = findUserById(id);
+  if(!row) return null;
+  return {
+    id: String(row.id),
+    name: row.name,
+    handle: row.handle || '',
+    specialization: row.specialization || '',
+    level: row.level,
+    rating: row.rating,
+    reviewsCount: row.reviews_count,
+    avatarInitials: row.avatar_initials || '',
+    grad: row.grad || 'grad-1',
+    isOnline: !!row.is_online,
+    listed: !!row.listed
+  };
+}
+
 function getBootstrap(userId){
   const row = userId ? findUserById(userId) : null;
   return {
@@ -1310,7 +1468,8 @@ function getBootstrap(userId){
     tagCatalog: getTagCatalog(),
     projectRoles: PROJECT_ROLES,
     chats: row ? getChats(row.id) : [],
-    projectChats: row ? getProjectChats(row.id) : []
+    projectChats: row ? getProjectChats(row.id) : [],
+    orderChats: row ? getOrderChats(row.id) : []
   };
 }
 
@@ -2053,6 +2212,10 @@ module.exports = {
   createOrder,
   takeOrder,
   updateOrderStatus,
+  getOrderChat,
+  sendOrderMessage,
+  getOrderChats,
+  getPublicUser,
   createMessage,
   updateUser,
   createService,

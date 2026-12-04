@@ -62,6 +62,7 @@ let reviews = [
 
 let chats = [];
 let projectChats = [];
+let orderChats = [];
 
 let projects = [
   {id:'p1',title:'Собрать вертикальный срез игры на Unity',description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',clientName:'ООО «Серебряный Рог»',category:'Программирование', budget:280000,difficulty:5,applicantsCount:14,deadlineDays:45,tags:['Unity','C#','Прототип','Оптимизация'],postedAt:'2025-01-12T09:00:00Z',requiredLevel:40},
@@ -142,6 +143,7 @@ let serviceOffers = [ // публичный каталог услуг специ
 /* ---------- Состояние фильтров ---------- */
 let projectFilters = { category: '', visibility: 'all', tag: '', priceMin: '', priceMax: '', date: '', sort: 'new' };
 let orderFilters = { category: '', status: 'all', sort: 'new' };
+let profileOrderTab = 'all';
 let serviceFilters = { category: '', price: '', date: '', sort: 'new', search: '', exact: false, tags: '' };
 
 /* ---------- Утилиты ---------- */
@@ -279,6 +281,7 @@ function applyBootstrap(data){
   reviews = Array.isArray(data.reviews) ? data.reviews : [];
   chats = Array.isArray(data.chats) ? data.chats : [];
   projectChats = Array.isArray(data.projectChats) ? data.projectChats : [];
+  orderChats = Array.isArray(data.orderChats) ? data.orderChats : [];
   currentUser = data.user || null;
 }
 
@@ -739,7 +742,7 @@ function updateProjectFilterTags(){
 function orderStatusMeta(status){
   if(status === 'taken') return { label:'В работе', cls:'tag-private', icon:'clock' };
   if(status === 'completed') return { label:'Завершён', cls:'tag-public', icon:'check' };
-  if(status === 'cancelled') return { label:'Отменён', cls:'', icon:'x' };
+  if(status === 'cancelled') return { label:'Отменён', cls:'tag-cancelled', icon:'x' };
   return { label:'Открыт', cls:'tag-public', icon:'globe' };
 }
 
@@ -757,13 +760,13 @@ function orderActionsHTML(o){
       buttons.push('<button class="btn btn-primary btn-sm" type="button" style="flex:1" data-order-take="'+esc(o.id)+'"><i data-lucide="hand" class="icon"></i>Взять заказ</button>');
     }
   } else if(o.status === 'taken'){
-    if(o.isMine || o.isAssignee){
+    if(o.isMine){
       buttons.push('<button class="btn btn-primary btn-sm" type="button" style="flex:1" data-order-complete="'+esc(o.id)+'"><i data-lucide="check-check" class="icon"></i>Завершить</button>');
+      buttons.push('<button class="btn btn-ghost btn-sm" type="button" style="flex:1" data-order-cancel="'+esc(o.id)+'"><i data-lucide="x" class="icon"></i>Отменить</button>');
+    } else if(o.isAssignee){
+      buttons.push('<button class="btn btn-ghost btn-sm" type="button" style="flex:1" disabled title="Завершить заказ может только заказчик"><i data-lucide="clock" class="icon"></i>Ожидает подтверждения</button>');
     } else {
       buttons.push('<button class="btn btn-ghost btn-sm" type="button" style="flex:1" disabled><i data-lucide="lock" class="icon"></i>Уже в работе</button>');
-    }
-    if(o.isMine){
-      buttons.push('<button class="btn btn-ghost btn-sm" type="button" style="flex:1" data-order-cancel="'+esc(o.id)+'"><i data-lucide="x" class="icon"></i>Отменить</button>');
     }
   }
 
@@ -778,7 +781,7 @@ function orderCardHTML(o){
     ? '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="user-check" class="icon" style="width:.875rem;height:.875rem"></i>'+esc(o.assigneeName)+'</span>'
     : '';
   return (
-    '<article class="proj-card frpg-glow-hover">'+
+    '<article class="proj-card frpg-glow-hover" tabindex="0" role="button" data-order-card="'+esc(o.id)+'" aria-label="Открыть заказ: '+esc(o.title)+'">'+
       '<h3 class="proj-title">'+esc(o.title)+'</h3>'+
       '<div class="proj-meta-top">'+
         '<span class="proj-time" style="display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap">'+
@@ -806,7 +809,8 @@ function renderOrders(){
   const grid = document.getElementById('ordersGrid');
   if(!grid) return;
 
-  let list = [...orders];
+  // Завершённые заказы остаются в профиле, но не показываются в каталоге заказов.
+  let list = orders.filter(o=>o.status !== 'completed');
   if(orderFilters.category) list = list.filter(o=>o.category === orderFilters.category);
   if(orderFilters.status === 'mine') list = list.filter(o=>o.isMine || o.isAssignee);
   else if(orderFilters.status !== 'all') list = list.filter(o=>o.status === orderFilters.status);
@@ -839,6 +843,19 @@ function bindOrderActions(root){
   scope.querySelectorAll('[data-order-cancel]').forEach(btn=>{
     btn.addEventListener('click', ()=>cancelOrder(btn.dataset.orderCancel, btn));
   });
+  scope.querySelectorAll('[data-order-card]').forEach(card=>{
+    const open = ()=>openOrderDetails(card.dataset.orderCard);
+    card.addEventListener('click', e=>{
+      if(e.target.closest('a, button')) return;
+      open();
+    });
+    card.addEventListener('keydown', e=>{
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      if(e.target.closest('a, button')) return;
+      e.preventDefault();
+      open();
+    });
+  });
 }
 
 function initOrderFilters(){
@@ -850,6 +867,10 @@ function initOrderFilters(){
 
   categorySel.innerHTML = '<option value="">Все категории</option>' +
     categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  const statusFromUrl = new URLSearchParams(location.search).get('status');
+  if(statusFromUrl && ['all','open','taken','mine'].includes(statusFromUrl)){
+    orderFilters.status = statusFromUrl;
+  }
   categorySel.value = orderFilters.category;
   statusSel.value = orderFilters.status;
   sortSel.value = orderFilters.sort;
@@ -870,6 +891,8 @@ function initOrderFilters(){
     sortSel.value = 'new';
     renderOrders();
   });
+
+  renderOrders();
 }
 
 function openOrderModal(){
@@ -931,6 +954,7 @@ async function takeOrder(id, btn){
   if(btn) btn.disabled = true;
   try {
     await api('/api/orders/'+encodeURIComponent(id)+'/take', { method:'POST' });
+    closeModal();
     toast('Заказ взят', 'Теперь он закреплён за вами. Свяжитесь с заказчиком в чатах.');
     await refreshData();
     renderOrders();
@@ -944,6 +968,7 @@ async function finishOrder(id, btn){
   if(btn) btn.disabled = true;
   try {
     await api('/api/orders/'+encodeURIComponent(id), { method:'PATCH', body:{ status:'completed' } });
+    closeModal();
     toast('Заказ завершён', 'Поручение отмечено выполненным.');
     await refreshData();
     renderOrders();
@@ -957,6 +982,7 @@ async function cancelOrder(id, btn){
   if(btn) btn.disabled = true;
   try {
     await api('/api/orders/'+encodeURIComponent(id), { method:'PATCH', body:{ status:'cancelled' } });
+    closeModal();
     toast('Заказ отменён', 'Заказ больше не показывается как активный.');
     await refreshData();
     renderOrders();
@@ -964,6 +990,191 @@ async function cancelOrder(id, btn){
     if(btn) btn.disabled = false;
     toast('Не удалось отменить заказ', e.message, 'error');
   }
+}
+
+function orderDetailItem(icon, label, value){
+  return '<div class="order-detail-item">'+
+    '<span class="order-detail-label"><i data-lucide="'+icon+'" class="icon"></i>'+label+'</span>'+
+    '<span class="order-detail-value">'+esc(value)+'</span>'+
+  '</div>';
+}
+
+function orderDetailHTML(o){
+  const st = orderStatusMeta(o.status);
+  const roleLabel = o.isMine ? 'Вы заказчик' : (o.isAssignee ? 'Вы исполнитель' : '');
+  const actions = [];
+
+  if(!currentUser){
+    actions.push('<button class="btn btn-primary btn-sm" type="button" data-order-login><i data-lucide="log-in" class="icon"></i>Войти, чтобы взять заказ</button>');
+  } else if(o.status === 'open' && !o.isMine){
+    actions.push('<button class="btn btn-primary btn-sm" type="button" data-order-take="'+esc(o.id)+'"><i data-lucide="hand" class="icon"></i>Взять заказ</button>');
+  } else if(o.status === 'taken' && o.isMine){
+    actions.push('<button class="btn btn-primary btn-sm" type="button" data-order-complete="'+esc(o.id)+'"><i data-lucide="check-check" class="icon"></i>Завершить заказ</button>');
+  }
+
+  if(currentUser && o.isMine && (o.status === 'open' || o.status === 'taken')){
+    actions.push('<button class="btn btn-ghost btn-sm" type="button" data-order-cancel="'+esc(o.id)+'"><i data-lucide="x" class="icon"></i>Отменить заказ</button>');
+  }
+
+  /* Чат заказа доступен только заказчику и исполнителю. */
+  if(currentUser && o.assigneeId && (o.isMine || o.isAssignee)){
+    const chatLabel = o.status === 'taken'
+      ? (o.isMine ? 'Написать исполнителю' : 'Написать заказчику')
+      : 'Чат заказа';
+    actions.push('<a class="btn btn-ghost btn-sm" href="messages.html?order='+encodeURIComponent(o.id)+'"><i data-lucide="message-square" class="icon"></i>'+chatLabel+'</a>');
+  }
+
+  return '<div class="order-detail">'+
+    '<div class="order-detail-head">'+
+      '<span class="tag tag-primary">'+esc(o.category)+'</span>'+
+      '<span class="tag '+st.cls+'"><i data-lucide="'+st.icon+'" class="icon"></i>'+st.label+'</span>'+
+      (roleLabel ? '<span class="tag">'+roleLabel+'</span>' : '')+
+    '</div>'+
+    '<p class="order-detail-desc">'+esc(o.description)+'</p>'+
+    '<div class="order-detail-grid">'+
+      orderDetailItem('wallet', 'Бюджет', formatMoney(o.budget))+
+      orderDetailItem('timer', 'Срок', o.deadlineDays+' дн.')+
+      orderDetailItem('building-2', 'Заказчик', o.clientName)+
+      orderDetailItem('user-check', 'Исполнитель', o.assigneeName || 'Пока не назначен')+
+      orderDetailItem('calendar', 'Опубликован', timeAgo(o.postedAt))+
+      orderDetailItem('circle-dot', 'Статус', st.label)+
+    '</div>'+
+    (o.status === 'taken' && o.isAssignee
+      ? '<p class="modal-hint">Заказ завершает заказчик после проверки работы. Как только он подтвердит выполнение, заказ получит статус «Завершён».</p>'
+      : '')+
+    (actions.length ? '<div class="order-detail-actions">'+actions.join('')+'</div>' : '')+
+  '</div>';
+}
+
+function openOrderDetails(id){
+  const order = orders.find(o=>String(o.id) === String(id));
+  if(!order){
+    toast('Заказ не найден', 'Возможно, он был удалён.', 'error');
+    return;
+  }
+  openModal({
+    title: order.title,
+    subtitle: 'Заказ №' + order.id + ' · ' + order.category,
+    submitText: 'Закрыть',
+    hideCancel: true,
+    body: orderDetailHTML(order),
+    onSubmit: ()=>{}
+  });
+  const root = document.getElementById('modalRoot');
+  if(root) bindOrderActions(root);
+}
+
+function profileOrderCardHTML(o){
+  const st = orderStatusMeta(o.status);
+  const roleLabel = o.isMine ? 'Создан вами' : 'Взят вами';
+  const roleIcon = o.isMine ? 'user' : 'hand';
+  const counterpart = o.isMine
+    ? (o.assigneeName ? 'Исполнитель: ' + o.assigneeName : 'Исполнитель не назначен')
+    : 'Заказчик: ' + o.clientName;
+  return (
+    '<article class="app-card profile-order-card" data-profile-order="'+esc(o.id)+'" tabindex="0" role="button" aria-label="Открыть заказ: '+esc(o.title)+'">'+
+      '<div class="app-card-main">'+
+        '<div class="app-card-head">'+
+          '<h3>'+esc(o.title)+'</h3>'+
+          '<span class="app-status '+st.cls+'"><i data-lucide="'+st.icon+'" class="icon"></i>'+st.label+'</span>'+
+          '<span class="tag"><i data-lucide="'+roleIcon+'" class="icon"></i>'+roleLabel+'</span>'+
+        '</div>'+
+        '<div class="app-meta">'+
+          '<span><i data-lucide="folder" class="icon"></i>'+esc(o.category)+'</span>'+
+          '<span><i data-lucide="calendar" class="icon"></i>'+timeAgo(o.postedAt)+'</span>'+
+          '<span><i data-lucide="clock" class="icon"></i>срок '+o.deadlineDays+' дн.</span>'+
+          '<span><i data-lucide="'+(o.isMine ? 'user-check' : 'building-2')+'" class="icon"></i>'+esc(counterpart)+'</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="app-card-side">'+
+        '<span class="app-budget mono">'+formatMoney(o.budget)+'</span>'+
+        '<button class="btn btn-ghost btn-sm" type="button" data-profile-order-open="'+esc(o.id)+'"><i data-lucide="external-link" class="icon"></i>Открыть</button>'+
+      '</div>'+
+    '</article>'
+  );
+}
+
+function bindProfileOrderCards(root){
+  root.querySelectorAll('[data-profile-order-open]').forEach(btn=>{
+    btn.addEventListener('click', ()=>openOrderDetails(btn.dataset.profileOrderOpen));
+  });
+  root.querySelectorAll('[data-profile-order]').forEach(card=>{
+    const open = ()=>openOrderDetails(card.dataset.profileOrder);
+    card.addEventListener('click', e=>{
+      if(e.target.closest('a, button')) return;
+      open();
+    });
+    card.addEventListener('keydown', e=>{
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      if(e.target.closest('a, button')) return;
+      e.preventDefault();
+      open();
+    });
+  });
+}
+
+function renderProfileOrders(){
+  const listEl = document.getElementById('profileUserOrders');
+  if(!listEl) return;
+
+  const mine = (orders || []).filter(o=>o.isMine || o.isAssignee);
+  const created = mine.filter(o=>o.isMine);
+  const taken = mine.filter(o=>o.isAssignee);
+  const counts = { all: mine.length, created: created.length, taken: taken.length };
+  const labels = { all: 'Все', created: 'Созданные', taken: 'Взятые' };
+
+  const tabs = document.getElementById('profileOrderTabs');
+  if(tabs){
+    tabs.querySelectorAll('[data-profile-order-tab]').forEach(btn=>{
+      const key = btn.dataset.profileOrderTab || 'all';
+      const active = key === profileOrderTab;
+      btn.textContent = labels[key] + ' (' + counts[key] + ')';
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  let list = profileOrderTab === 'created' ? created : (profileOrderTab === 'taken' ? taken : mine);
+  const statusRank = (status)=> status === 'taken' ? 0 : (status === 'open' ? 1 : (status === 'completed' ? 2 : 3));
+  list = [...list].sort((a,b)=>{
+    const diff = statusRank(a.status) - statusRank(b.status);
+    if(diff) return diff;
+    return new Date(b.postedAt) - new Date(a.postedAt);
+  });
+
+  const countEl = document.getElementById('profileUserOrdersCount');
+  if(countEl) countEl.textContent = list.length ? list.length + ' ' + plural(list.length, 'заказ', 'заказа', 'заказов') : '';
+
+  if(!list.length){
+    const text = profileOrderTab === 'created'
+      ? 'Вы ещё не создали ни одного заказа.'
+      : (profileOrderTab === 'taken'
+        ? 'Вы ещё не взяли ни одного заказа.'
+        : 'Вы пока не создавали и не брали заказы.');
+    listEl.innerHTML = '<div class="empty-state" style="margin-bottom:0">'+
+      '<div class="empty-state-icon"><i data-lucide="zap" class="icon"></i></div>'+
+      '<h3>Заказов пока нет</h3>'+
+      '<p>'+text+'</p>'+
+      '<a class="btn btn-primary" href="orders.html">К каталогу заказов</a>'+
+    '</div>';
+    icons();
+    return;
+  }
+
+  listEl.innerHTML = list.map(profileOrderCardHTML).join('');
+  bindProfileOrderCards(listEl);
+  icons();
+}
+
+function initProfileOrderTabs(){
+  const tabs = document.getElementById('profileOrderTabs');
+  if(!tabs) return;
+  tabs.addEventListener('click', e=>{
+    const btn = e.target.closest('[data-profile-order-tab]');
+    if(!btn) return;
+    profileOrderTab = btn.dataset.profileOrderTab || 'all';
+    renderProfileOrders();
+  });
 }
 
 function parsePriceRange(range){
@@ -1210,10 +1421,13 @@ function renderProfilePage(){
     });
   }
 
+  renderProfileOrders();
+
   const actionsEl = document.getElementById('profileActions');
   if(actionsEl){
     actionsEl.innerHTML =
       '<a href="projects.html"><i data-lucide="file-text" class="icon"></i>Просмотреть каталог проектов</a>'+
+      '<a href="orders.html?status=mine"><i data-lucide="zap" class="icon"></i>Мои заказы в каталоге</a>'+
       '<a href="applications.html"><i data-lucide="send" class="icon"></i>Мои отклики</a>'+
       '<a href="services.html"><i data-lucide="briefcase" class="icon"></i>Мои услуги</a>'+
       '<button class="btn btn-ghost btn-sm" type="button" id="profileNewProjectBtn"><i data-lucide="plus" class="icon"></i>Создать проект</button>';
@@ -1669,7 +1883,7 @@ function openModal(opts){
         '<div class="modal-body"></div>'+
         '<div class="modal-error hidden" role="alert"></div>'+
         '<div class="modal-foot">'+
-          '<button type="button" class="btn btn-ghost" data-modal-close>Отмена</button>'+
+          (opts.hideCancel ? '' : '<button type="button" class="btn btn-ghost" data-modal-close>Отмена</button>')+
           '<button type="submit" class="btn btn-primary">'+esc(opts.submitText || 'Сохранить')+'</button>'+
         '</div>'+
       '</form>'+
@@ -2585,8 +2799,15 @@ async function route(){
     return;
   }
 
+  if(name === 'orders.html'){
+    const params = new URLSearchParams(location.search);
+    const orderId = params.get('order');
+    if(orderId) openOrderDetails(orderId);
+    return;
+  }
+
   if(name === 'messages.html'){
-    renderMessagesPage();
+    await renderMessagesPage();
     return;
   }
 
@@ -3015,19 +3236,91 @@ function renderSpecialistPage(s){
 /* ---------- Рендер: чат ---------- */
 let chatWith = null;
 let chatProject = null;
+let chatOrder = null;
 let chatInterval = null;
 
-function renderMessagesPage(){
+function chatTargetFromUser(user){
+  return {
+    id: String(user.id),
+    name: user.name,
+    handle: user.handle || '',
+    specialization: user.specialization || '',
+    avatarInitials: user.avatarInitials || '',
+    grad: user.grad || 'grad-1',
+    lastMessage: '',
+    lastAt: null,
+    unread: 0
+  };
+}
+
+async function ensureChatTarget(){
+  if(!chatWith) return;
+  if((chats || []).some(c=>String(c.id) === String(chatWith))) return;
+  try {
+    const data = await api('/api/user?id=' + encodeURIComponent(chatWith));
+    if(data && data.user && !(chats || []).some(c=>String(c.id) === String(chatWith))){
+      chats.unshift(chatTargetFromUser(data.user));
+    }
+  } catch(e){
+    chatWith = null;
+    toast('Не удалось открыть чат', e.message, 'error');
+  }
+}
+
+function ensureOrderChatTarget(chatData){
+  if(!chatData || !chatData.order) return;
+  const o = chatData.order;
+  if((orderChats || []).some(c=>String(c.id) === String(o.id))) return;
+  const isAuthor = currentUser && String(o.authorId) === String(currentUser.id);
+  const other = isAuthor ? o.assignee : o.author;
+  orderChats.unshift({
+    id: String(o.id),
+    title: o.title,
+    status: o.status,
+    authorId: o.authorId,
+    assigneeId: o.assigneeId,
+    counterpartName: other ? other.name : '',
+    counterpartHandle: other ? other.handle : '',
+    counterpartInitials: other ? other.avatarInitials : '',
+    counterpartGrad: other ? other.grad : 'grad-1',
+    lastMessage: '',
+    lastAt: null,
+    unread: 0,
+    messageCount: 0
+  });
+}
+
+async function renderMessagesPage(){
   const page = document.getElementById('messagesPage');
   if(!page) return;
   const params = new URLSearchParams(location.search);
   const requestedChat = params.get('with');
   const requestedProject = params.get('project');
-  if(requestedChat && /^\d+$/.test(requestedChat)){ chatWith = requestedChat; chatProject = null; }
-  if(requestedProject && /^\d+$/.test(requestedProject)){ chatProject = requestedProject; chatWith = null; }
+  const requestedOrder = params.get('order');
+  if(requestedChat && /^\d+$/.test(requestedChat)){ chatWith = requestedChat; chatProject = null; chatOrder = null; }
+  if(requestedProject && /^\d+$/.test(requestedProject)){ chatProject = requestedProject; chatWith = null; chatOrder = null; }
+  if(requestedOrder && /^\d+$/.test(requestedOrder)){ chatOrder = requestedOrder; chatWith = null; chatProject = null; }
   if(!currentUser){
     page.innerHTML = '<div class="empty-state"><h3>Войдите, чтобы писать сообщения.</h3><p>Откройте чат из профиля специалиста или заказчика.</p><a class="btn btn-primary" href="login.html">Войти</a></div>';
     return;
+  }
+
+  if(chatWith && String(chatWith) === String(currentUser.id)){
+    chatWith = null;
+    toast('Нельзя написать самому себе', 'Откройте профиль другого специалиста.', 'info');
+  }
+
+  await ensureChatTarget();
+
+  let preloadedOrderChat = null;
+  if(chatOrder && !(orderChats || []).some(o=>String(o.id) === String(chatOrder))){
+    try {
+      preloadedOrderChat = await api(`/api/order/chat?orderId=${encodeURIComponent(chatOrder)}`);
+      ensureOrderChatTarget(preloadedOrderChat);
+    } catch(e){
+      toast('Не удалось открыть чат заказа', e.message, 'error');
+      chatOrder = null;
+    }
   }
 
   const usersEl = document.getElementById('chatUsers');
@@ -3036,30 +3329,61 @@ function renderMessagesPage(){
   const input = document.getElementById('chatInput');
   const sendBtn = document.getElementById('chatSendBtn');
 
+  function clearUnread(item){
+    const badge = item.querySelector('.chat-item-badge');
+    if(badge) badge.remove();
+    if(item.dataset.order){
+      const o = (orderChats || []).find(x=>String(x.id) === String(item.dataset.order));
+      if(o) o.unread = 0;
+    } else if(item.dataset.id){
+      const c = (chats || []).find(x=>String(x.id) === String(item.dataset.id));
+      if(c) c.unread = 0;
+    }
+  }
+
   function activeItem(item){
     usersEl.querySelectorAll('.chat-user-item').forEach(x=>x.classList.remove('active'));
     item.classList.add('active');
+    clearUnread(item);
     input.disabled = false;
     sendBtn.disabled = !input.value.trim();
     input.focus();
+    setHead();
     loadMessages();
   }
 
   function renderSidebar(){
     const personal = chats || [];
+    const ordersList = orderChats || [];
     const projects = projectChats || [];
     let html = '';
 
     if(personal.length){
       html += '<div class="chat-section-title">Личные сообщения</div>';
       html += personal.map(c=>{
-        const active = !chatProject && chatWith === String(c.id);
+        const active = !chatProject && !chatOrder && chatWith === String(c.id);
+        const preview = c.lastMessage || c.handle || c.specialization || '';
         return `<div class="chat-user-item${active?' active':''}" data-id="${c.id}">
           <div class="chat-item-main">
             <span class="chat-item-name">${esc(c.name)}</span>
-            <span class="chat-item-last">${esc(c.lastMessage || c.specialization || '')}</span>
+            <span class="chat-item-last">${esc(preview)}</span>
           </div>
           ${c.unread ? `<span class="chat-item-badge">${c.unread}</span>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    if(ordersList.length){
+      html += '<div class="chat-section-title">Чаты заказов</div>';
+      html += ordersList.map(o=>{
+        const active = chatOrder === String(o.id);
+        const preview = o.lastMessage || ('Заказ №' + o.id + ' · ' + (o.counterpartName || 'участник'));
+        return `<div class="chat-user-item chat-order-item${active?' active':''}" data-order="${o.id}">
+          <div class="chat-item-main">
+            <span class="chat-item-name"><i data-lucide="package" class="icon"></i>${esc(o.title)}</span>
+            <span class="chat-item-last">${esc(preview)}</span>
+          </div>
+          ${o.unread ? `<span class="chat-item-badge">${o.unread}</span>` : ''}
         </div>`;
       }).join('');
     }
@@ -3078,8 +3402,8 @@ function renderMessagesPage(){
       }).join('');
     }
 
-    if(!personal.length && !projects.length){
-      html = '<div class="chat-empty-note">Пока нет чатов. Напишите специалисту из его профиля или создайте проект.</div>';
+    if(!personal.length && !ordersList.length && !projects.length){
+      html = '<div class="chat-empty-note">Пока нет чатов. Напишите специалисту из его профиля или откройте чат заказа.</div>';
     }
 
     usersEl.innerHTML = html;
@@ -3088,9 +3412,15 @@ function renderMessagesPage(){
         if(item.dataset.project){
           chatProject = item.dataset.project;
           chatWith = null;
+          chatOrder = null;
+        } else if(item.dataset.order){
+          chatOrder = item.dataset.order;
+          chatWith = null;
+          chatProject = null;
         } else {
           chatWith = item.dataset.id;
           chatProject = null;
+          chatOrder = null;
         }
         activeItem(item);
       };
@@ -3100,12 +3430,15 @@ function renderMessagesPage(){
     if(chatProject){
       const selected = usersEl.querySelector('.chat-project-item[data-project="' + chatProject + '"]');
       if(selected) activeItem(selected); else chatProject = null;
+    } else if(chatOrder){
+      const selected = usersEl.querySelector('.chat-order-item[data-order="' + chatOrder + '"]');
+      if(selected) activeItem(selected); else chatOrder = null;
     } else if(chatWith){
       const selected = usersEl.querySelector('.chat-user-item[data-id="' + chatWith + '"]');
       if(selected) activeItem(selected); else chatWith = null;
     }
 
-    if(!chatProject && !chatWith){
+    if(!chatProject && !chatOrder && !chatWith){
       headEl.textContent = 'Выберите чат';
       msgsEl.innerHTML = '';
     }
@@ -3114,10 +3447,25 @@ function renderMessagesPage(){
   function setHead(){
     if(chatProject){
       const p = (projectChats || []).find(x=>String(x.id) === String(chatProject));
-      headEl.textContent = p ? 'Проект · ' + p.title : 'Чат проекта';
+      headEl.innerHTML = '<span class="chat-head-title">' + esc(p ? 'Проект · ' + p.title : 'Чат проекта') + '</span>' +
+        '<span class="chat-head-sub">Общий чат участников проекта</span>';
+    } else if(chatOrder){
+      const o = (orderChats || []).find(x=>String(x.id) === String(chatOrder));
+      const isAuthor = o && String(o.authorId) === String(currentUser.id);
+      const role = isAuthor ? 'Исполнитель' : 'Заказчик';
+      const who = o
+        ? (o.counterpartName || 'участник') + (o.counterpartHandle ? ' ' + o.counterpartHandle : '')
+        : '';
+      headEl.innerHTML = '<span class="chat-head-title">' + esc(o ? o.title : 'Чат заказа') + '</span>' +
+        '<span class="chat-head-sub">Заказ №' + esc(chatOrder) + (who ? ' · ' + esc(role) + ': ' + esc(who) : '') + '</span>';
     } else if(chatWith){
       const c = (chats || []).find(x=>String(x.id) === String(chatWith));
-      headEl.textContent = c ? c.name : 'Личный чат';
+      const name = c ? c.name : 'Личный чат';
+      const handle = c && c.handle ? c.handle : '';
+      headEl.innerHTML = '<span class="chat-head-title">' + esc(name) + '</span>' +
+        '<span class="chat-head-sub">' + esc(handle ? 'Ник: ' + handle : 'Личные сообщения') + '</span>';
+    } else {
+      headEl.innerHTML = '<span class="chat-head-title">Выберите чат</span>';
     }
   }
 
@@ -3135,6 +3483,24 @@ function renderMessagesPage(){
       }
       return;
     }
+    if(chatOrder){
+      try {
+        const data = preloadedOrderChat && preloadedOrderChat.order && String(preloadedOrderChat.order.id) === String(chatOrder)
+          ? preloadedOrderChat
+          : await api(`/api/order/chat?orderId=${encodeURIComponent(chatOrder)}`);
+        preloadedOrderChat = null;
+        ensureOrderChatTarget(data);
+        msgsEl.innerHTML = (data.messages || []).map(m=>{
+          const me = String(m.userId) === String(currentUser.id);
+          return `<div class="chat-msg ${me?'me':'them'}"><div class="chat-msg-meta">${me?'Вы':esc(m.name)} · ${timeAgo(m.createdAt)}</div><div>${esc(m.text)}</div></div>`;
+        }).join('');
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+        setHead();
+      } catch(e){
+        msgsEl.innerHTML = '<p style="opacity:.7;">' + esc(e.message || 'Не удалось загрузить чат заказа.') + '</p>';
+      }
+      return;
+    }
     if(!chatWith) return;
     try {
       const data = await api(`/api/messages?with=${chatWith}`);
@@ -3149,18 +3515,33 @@ function renderMessagesPage(){
     }
   }
 
+  function updatePreview(text){
+    const item = usersEl.querySelector('.chat-user-item.active .chat-item-last');
+    if(item) item.textContent = text;
+    if(chatOrder){
+      const o = (orderChats || []).find(x=>String(x.id) === String(chatOrder));
+      if(o){ o.lastMessage = text; o.lastAt = new Date().toISOString(); }
+    } else if(chatWith){
+      const c = (chats || []).find(x=>String(x.id) === String(chatWith));
+      if(c){ c.lastMessage = text; c.lastAt = new Date().toISOString(); }
+    }
+  }
+
   input.oninput = ()=>{ sendBtn.disabled = !input.value.trim(); };
   sendBtn.onclick = async ()=>{
     const text = input.value.trim();
-    if((!chatWith && !chatProject) || !text) return;
+    if((!chatWith && !chatProject && !chatOrder) || !text) return;
     try {
       if(chatProject){
         await api('/api/project/chat', { method:'POST', body:{ projectId: chatProject, text } });
+      } else if(chatOrder){
+        await api('/api/order/chat', { method:'POST', body:{ orderId: chatOrder, text } });
       } else {
         await api('/api/messages', { method:'POST', body:{ toUserId: chatWith, text } });
       }
       input.value = '';
       sendBtn.disabled = true;
+      updatePreview(text);
       loadMessages();
     } catch(e){
       toast('Не удалось отправить', e.message, 'error');
@@ -3270,6 +3651,7 @@ async function init(){
   initProjectFilters();
   initServiceFilters();
   initOrderFilters();
+  initProfileOrderTabs();
   applyAuthUI();
   await route();
 
