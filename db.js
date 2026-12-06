@@ -27,7 +27,7 @@ db.exec(`
     specialization TEXT DEFAULT '',
     level INTEGER NOT NULL DEFAULT 1,
     xp INTEGER NOT NULL DEFAULT 0,
-    xp_to_next INTEGER NOT NULL DEFAULT 100,
+    xp_to_next INTEGER NOT NULL DEFAULT 1000,
     rank INTEGER NOT NULL DEFAULT 1000,
     rating REAL NOT NULL DEFAULT 0,
     reviews_count INTEGER NOT NULL DEFAULT 0,
@@ -190,7 +190,11 @@ db.exec(`
     description TEXT NOT NULL,
     icon TEXT NOT NULL,
     unlocked_count INTEGER NOT NULL DEFAULT 0,
-    sort INTEGER NOT NULL DEFAULT 0
+    sort INTEGER NOT NULL DEFAULT 0,
+    points INTEGER NOT NULL DEFAULT 100,
+    kind TEXT NOT NULL DEFAULT 'general',
+    skill_id TEXT,
+    skill_level INTEGER
   );
 
   CREATE TABLE IF NOT EXISTS user_achievements (
@@ -451,7 +455,95 @@ try {
   db.exec("ALTER TABLE services ADD COLUMN tags TEXT NOT NULL DEFAULT ''");
 } catch(e){ /* колонка уже есть */ }
 
+/* Очки и тип достижения: общие и за уровни направлений */
+try {
+  db.exec('ALTER TABLE achievements ADD COLUMN points INTEGER NOT NULL DEFAULT 100');
+} catch(e){ /* колонка уже есть */ }
+try {
+  db.exec("ALTER TABLE achievements ADD COLUMN kind TEXT NOT NULL DEFAULT 'general'");
+} catch(e){ /* колонка уже есть */ }
+try {
+  db.exec('ALTER TABLE achievements ADD COLUMN skill_id TEXT');
+} catch(e){ /* колонка уже есть */ }
+try {
+  db.exec('ALTER TABLE achievements ADD COLUMN skill_level INTEGER');
+} catch(e){ /* колонка уже есть */ }
+
 seed();
+
+/* Достижения за уровни направлений 2–10.
+   Названия и описания совпадают с уже существующими записями в базе,
+   поэтому повторный запуск ничего не дублирует. */
+(function seedSkillAchievements(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'achievements_skills_v3'").get();
+  if(flag) return;
+
+  const skills = db.prepare('SELECT id, name, sort FROM skills ORDER BY sort').all();
+  const ins = db.prepare(`
+    INSERT OR IGNORE INTO achievements
+      (id, name, description, icon, unlocked_count, points, kind, skill_id, skill_level, sort)
+    VALUES (?,?,?,?,?,?,?,?,?,?)
+  `);
+
+  db.exec('BEGIN');
+  try {
+    db.prepare("UPDATE achievements SET points = 500 WHERE id = 'a6'").run();
+    skills.forEach((skill, skillIndex)=>{
+      for(let level = 2; level <= 10; level++){
+        ins.run(
+          'skill_' + skill.id + '_' + level,
+          skill.name + ' · уровень ' + level,
+          'Достигните ' + level + ' уровня в направлении «' + skill.name + '» за выполненные задания.',
+          'award', 0, 100, 'skill', skill.id, level,
+          100 + skillIndex * 20 + (level - 2)
+        );
+      }
+    });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('achievements_skills_v3', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Демо-отзывы специалистов: чтобы публичные профили не выглядели пустыми */
+(function seedSpecialistReviews(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'specialist_reviews_v1'").get();
+  if(flag) return;
+
+  const samples = [
+    [1, 'Студия Northlight', 'Вертикальный срез на Unity', 5, 6, 'Собрал играбельный прототип за две недели. Отдельно помог с оптимизацией сборки под слабые устройства.'],
+    [1, 'ИП Бзик', 'Сетевая синхронизация боя', 5, 24, 'Быстро разобрался в чужом коде и закрыл рассинхрон в PvP. Общение и сроки — на высоте.'],
+    [2, 'Студия Pixel Forge', 'HUD для RPG', 5, 9, 'Интерфейс получился читаемым и атмосферным. Учла все правки по сетке и доступности.'],
+    [2, 'Издатель «Маяк»', 'Экраны инвентаря и крафта', 4, 31, 'Аккуратные макеты и понятная логика переходов. Немного не хватило времени на финальную полировку.'],
+    [3, 'Клан Rift', 'Матчмейкинг для шутера', 5, 11, 'Серверная часть выдержала нагрузочный тест. Подробно объяснил, как масштабировать подбор игроков.'],
+    [3, 'Студия Northlight', 'Серверная логика PvP', 4, 27, 'Задача сложная, но результат стабильный. Помог с логами и диагностикой редких ошибок.'],
+    [4, 'Студия Pixel Forge', 'Плейтест билда 0.8', 5, 4, 'Нашла критичные баги до релиза и оформила понятные репорты с шагами воспроизведения.'],
+    [4, 'ИП Бзик', 'Регрессия перед релизом', 5, 19, 'Прошла по всем сценариям, ничего не упустила. Особенно полезны замечания по балансу.'],
+    [5, 'Издатель «Маяк»', 'Лор и диалоги для RPG', 5, 8, 'Мир стал цельным, а персонажи — живыми. Тексты легко встроились в уже готовые квесты.'],
+    [5, 'Студия Northlight', 'Сценарий пролога', 4, 22, 'Сильный драматургический каркас. Потребовалось несколько итераций, но финал получился сильным.'],
+    [6, 'Клан Rift', 'Баланс экономики', 5, 7, 'Просчитала источники и стоки валюты, предложила понятные правки. Метрики после изменений улучшились.'],
+    [6, 'Студия Pixel Forge', 'Прогрессия сезона', 4, 26, 'Аккуратный реворд-луп без резких скачков. Помогла с таблицами наград и сроками сезона.']
+  ];
+
+  const userExists = db.prepare('SELECT 1 AS c FROM users WHERE id = ?');
+  const ins = db.prepare('INSERT INTO reviews (user_id, author, project, rating, date, text) VALUES (?,?,?,?,?,?)');
+
+  db.exec('BEGIN');
+  try {
+    samples.forEach(([targetId, author, project, rating, daysAgo, text])=>{
+      if(!userExists.get(targetId)) return;
+      const date = new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
+      ins.run(targetId, author, project, rating, date, text);
+    });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('specialist_reviews_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
 
 /* Демо-заказы: короткие поручения для одного исполнителя */
 (function seedOrdersV1(){
@@ -494,6 +586,21 @@ seed();
   try {
     db.prepare('UPDATE users SET balance = CAST(earnings * 0.2 / 1000 AS INTEGER) * 1000 WHERE balance = 0 AND earnings > 0').run();
     db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('balance_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Более заметная шкала опыта: минимальный порог до следующего уровня — 1000 XP */
+(function bumpXpRequirement(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'xp_requirements_v1'").get();
+  if(flag) return;
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE users SET xp_to_next = 1000 WHERE xp_to_next < 1000').run();
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('xp_requirements_v1', '1')").run();
     db.exec('COMMIT');
   } catch(e){
     db.exec('ROLLBACK');
@@ -1009,6 +1116,7 @@ function mapUser(row, includeEmail){
     bio: row.bio || '',
     skills: skillsOf(row.id),
     unlockedAchievements: unlockedOf(row.id),
+    reviews: getReviews(row.id),
     listed: !!row.listed
   };
 }
@@ -1037,7 +1145,17 @@ function getTagCatalog(){
 }
 
 function getAchievements(){
-  return db.prepare('SELECT id, name, description, icon, unlocked_count AS unlockedCount FROM achievements ORDER BY sort').all();
+  return db.prepare(`
+    SELECT a.id, a.name, a.description, a.icon,
+      a.unlocked_count AS unlockedCount,
+      a.points, a.kind,
+      a.skill_id AS skillId,
+      a.skill_level AS skillLevel,
+      s.name AS skillName
+    FROM achievements a
+    LEFT JOIN skills s ON s.id = a.skill_id
+    ORDER BY a.sort, a.skill_level
+  `).all();
 }
 
 function getSkills(){
@@ -1445,7 +1563,8 @@ function getPublicUser(id){
     avatarInitials: row.avatar_initials || '',
     grad: row.grad || 'grad-1',
     isOnline: !!row.is_online,
-    listed: !!row.listed
+    listed: !!row.listed,
+    reviews: getReviews(row.id)
   };
 }
 
@@ -1530,7 +1649,7 @@ function createUser({name, firstName, lastName, nickname, email, password}){
       city, joined_at, response_time, bio, listed, created_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).run(
-    fullName, email, hashPassword(password), handle, 'user', '', 1, 0, 100, rank,
+    fullName, email, hashPassword(password), handle, 'user', '', 1, 0, 1000, rank,
     0, 0, 0, 0, 0, initialsOf(fullName), grad, 1,
     '', today, '—', '', 1, now
   );
@@ -1705,13 +1824,12 @@ function updateUser(userId, data){
 
     if(Array.isArray(data.skills)){
       const valid = new Set(db.prepare('SELECT id FROM skills').all().map(r=>r.id));
+      const existing = new Map(db.prepare('SELECT skill_id, level FROM user_skills WHERE user_id = ?').all(userId).map(r=>[r.skill_id, r.level]));
       const chosen = [];
       for(const item of data.skills){
         const id = typeof item === 'string' ? item : (item && item.id);
         if(!valid.has(id)) continue;
-        const raw = item && typeof item === 'object' ? Number(item.level) : 1;
-        const level = Number.isFinite(raw) ? Math.max(1, Math.min(10, Math.round(raw))) : 1;
-        if(!chosen.some(x=>x.id === id)) chosen.push({ id, level });
+        if(!chosen.some(x=>x.id === id)) chosen.push({ id, level: existing.get(id) || 1 });
         if(chosen.length >= 12) break;
       }
       db.prepare('DELETE FROM user_skills WHERE user_id = ?').run(userId);
@@ -1971,20 +2089,49 @@ function getProjectApplications(projectId, userId){
   }));
 }
 
-function createReview(userId, data){
-  const user = findUserById(userId);
-  if(!user) throw httpError(401, 'Требуется вход.');
-  const author = String(data.author || '').trim();
+function createReview(authorUserId, data){
+  const author = findUserById(authorUserId);
+  if(!author) throw httpError(401, 'Требуется вход.');
+
+  const targetId = Number(data.userId);
+  const target = Number.isInteger(targetId) ? findUserById(targetId) : null;
+  if(!target) throw httpError(404, 'Специалист не найден.');
+  if(Number(target.id) === Number(author.id)) throw httpError(400, 'Нельзя оставить отзыв самому себе.');
+
   const project = String(data.project || '').trim();
   const rating = Number(data.rating);
   const text = String(data.text || '').trim();
-  if(!author) throw httpError(400, 'Укажите автора отзыва.');
   if(!project) throw httpError(400, 'Укажите проект.');
+  if(project.length > 120) throw httpError(400, 'Название проекта слишком длинное.');
   if(!Number.isFinite(rating) || rating < 1 || rating > 5) throw httpError(400, 'Оценка от 1 до 5.');
   if(text.length < 5) throw httpError(400, 'Отзыв слишком короткий.');
-  db.prepare('INSERT INTO reviews (user_id, author, project, rating, date, text) VALUES (?,?,?,?,?,?)')
-    .run(userId, author, project, rating, new Date().toISOString(), text);
-  return { ok: true };
+  if(text.length > 600) throw httpError(400, 'Отзыв слишком длинный.');
+
+  const authorName = author.name + (author.handle ? ' ' + author.handle : '');
+  const date = new Date().toISOString();
+  const info = db.prepare('INSERT INTO reviews (user_id, author, project, rating, date, text) VALUES (?,?,?,?,?,?)')
+    .run(target.id, authorName, project, rating, date, text);
+
+  const oldCount = Number(target.reviews_count) || 0;
+  const oldRating = Number(target.rating) || 0;
+  const newCount = oldCount + 1;
+  const newRating = Number((((oldRating * oldCount) + rating) / newCount).toFixed(2));
+  db.prepare('UPDATE users SET reviews_count = ?, rating = ? WHERE id = ?').run(newCount, newRating, target.id);
+
+  const row = db.prepare('SELECT id, author, project, rating, date, text FROM reviews WHERE id = ?').get(info.lastInsertRowid);
+  return {
+    ok: true,
+    review: {
+      id: String(row.id),
+      author: row.author,
+      project: row.project,
+      rating: row.rating,
+      date: row.date,
+      text: row.text
+    },
+    rating: newRating,
+    reviewsCount: newCount
+  };
 }
 
 function getMessages(userId, otherUserId, limit = 50){
@@ -2130,12 +2277,12 @@ function applyExperience(userId, amount){
   const gained = Math.max(0, Math.round(Number(amount) || 0));
   let level = Number(row.level) || 1;
   let xp = (Number(row.xp) || 0) + gained;
-  let need = Math.max(1, Number(row.xp_to_next) || 100);
+  let need = Math.max(1000, Number(row.xp_to_next) || 1000);
   let levelUps = 0;
   while(xp >= need && levelUps < 100){
     xp -= need;
     level += 1;
-    need = Math.max(100, Math.round(need * 1.2 / 100) * 100);
+    need = Math.max(1000, Math.round(need * 1.2 / 100) * 100);
     levelUps += 1;
   }
   db.prepare('UPDATE users SET level = ?, xp = ?, xp_to_next = ? WHERE id = ?').run(level, xp, need, userId);

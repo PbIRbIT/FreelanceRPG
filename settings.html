@@ -6,7 +6,7 @@
 <title>Настройки — FreelanceRPG</title>
 <link rel="stylesheet" href="assets/fonts.css?v=3" />
 <script src="assets/lucide.min.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=39" />
+<link rel="stylesheet" href="styles.css?v=49" />
 </head>
 <body>
 <div class="app">
@@ -19,6 +19,8 @@
         <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
         <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
         <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
+        <a class="nav-btn" href="achievements.html"><i data-lucide="award" class="icon"></i>Достижения</a>
+
         <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
       </nav>
       <div class="header-right">
@@ -35,6 +37,8 @@
       <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
       <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
       <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
+      <a class="nav-btn" href="achievements.html"><i data-lucide="award" class="icon"></i>Достижения</a>
+
       <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
     </div>
   </header>
@@ -54,6 +58,15 @@
               <div class="field"><label class="field-label">О себе</label><textarea id="setBio" name="bio" rows="4" placeholder="Расскажите о себе..."></textarea></div>
               <button class="btn btn-primary" type="submit">Сохранить профиль</button>
             </form>
+          </section>
+
+          <section class="card panel settings-col">
+            <div class="panel-head"><h2>Направления в профиле</h2><span id="settingsSkillsCount"></span></div>
+            <p class="panel-text">Выберите направления, которые показывать в профиле. Уровень начисляется автоматически за выполненные задания.</p>
+            <div class="skill-editor" id="settingsSkillEditor"></div>
+            <div class="panel-actions">
+              <button class="btn btn-primary" type="button" id="saveProfileSkillsBtn"><i data-lucide="save" class="icon"></i>Сохранить направления</button>
+            </div>
           </section>
 
           <section class="card panel settings-col">
@@ -87,6 +100,6 @@
 </div>
 <div class="toast-container" id="toastContainer"></div>
 <script src="assets/pixel-icons.js?v=2"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

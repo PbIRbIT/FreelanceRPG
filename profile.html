@@ -7,7 +7,7 @@
 <meta name="description" content="Личный профиль FreelanceRPG: уровень, опыт, навыки, достижения, отзывы и переключение роли заказчик/исполнитель." />
 <link rel="stylesheet" href="assets/fonts.css?v=3" />
 <script src="assets/lucide.min.js?v=1"></script>
-<link rel="stylesheet" href="styles.css?v=41" />
+<link rel="stylesheet" href="styles.css?v=49" />
 </head>
 <body>
 <div class="app">
@@ -25,6 +25,8 @@
         <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
         <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
         <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
+        <a class="nav-btn" href="achievements.html"><i data-lucide="award" class="icon"></i>Достижения</a>
+
         <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
       </nav>
 
@@ -46,6 +48,8 @@
       <a class="nav-btn" href="specialists.html"><i data-lucide="users" class="icon"></i>Специалисты</a>
       <a class="nav-btn" href="services-catalog.html"><i data-lucide="briefcase" class="icon"></i>Услуги</a>
       <a class="nav-btn" href="messages.html"><i data-lucide="message-square" class="icon"></i>Чаты</a>
+      <a class="nav-btn" href="achievements.html"><i data-lucide="award" class="icon"></i>Достижения</a>
+
       <a class="nav-btn" href="profile.html"><i data-lucide="user" class="icon"></i>Профиль</a>
     </div>
   </header>
@@ -110,6 +114,7 @@
                   <button class="icon-btn" type="button" id="skillsNext" aria-label="Следующие направления"><i data-lucide="chevron-right" class="icon"></i></button>
                 </div>
                 <span id="profileSkillsCount"></span>
+                <a class="btn btn-ghost btn-sm" href="settings.html"><i data-lucide="settings-2" class="icon"></i>Настроить</a>
               </div>
               <div class="skill-level-list" id="profileSkills"></div>
             </section>
@@ -145,15 +150,6 @@
               <p class="panel-text" id="profileBioFull"></p>
             </section>
 
-            <!-- Достижения -->
-            <section class="card panel" id="profileAchievementsPanel">
-              <div class="panel-head">
-                <h2>Достижения</h2>
-                <span id="profileAchievementsCount"></span>
-              </div>
-              <div class="ach-mini-grid" id="profileAchievements"></div>
-            </section>
-
             <!-- Отзывы -->
             <section class="card panel" id="profileReviewsPanel">
               <div class="panel-head">
@@ -179,6 +175,7 @@
                 <a href="projects.html"><i data-lucide="file-text" class="icon"></i>Просмотреть каталог проектов</a>
                 <a href="applications.html"><i data-lucide="send" class="icon"></i>Мои отклики</a>
                 <a href="services.html"><i data-lucide="briefcase" class="icon"></i>Мои услуги</a>
+                <a href="achievements.html"><i data-lucide="award" class="icon"></i>Достижения и опыт</a>
               </div>
             </section>
 
@@ -233,7 +230,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script src="assets/pixel-icons.js?v=2"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>
 

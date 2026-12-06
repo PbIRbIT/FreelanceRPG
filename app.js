@@ -108,12 +108,12 @@ let tagCatalog = [
 let projectRoles = ['Программист','Геймдизайнер','2D-художник','3D-художник','Звукорежиссёр','Сценарист','QA-тестировщик','Продюсер','Участник'];
 
 let achievements = [
-  {id:'a1',name:'Первый заказ',description:'Завершите свой первый заказ',icon:'check-circle-2',unlockedCount:18420},
-  {id:'a2',name:'Всегда вовремя',description:'Сдайте 10 заказов досрочно',icon:'clock',unlockedCount:5210},
-  {id:'a3',name:'Активный отзыв',description:'Оставьте 50 отзывов',icon:'message-square',unlockedCount:1840},
-  {id:'a4',name:'Сложный проект',description:'Возьмите заказ максимальной сложности',icon:'star',unlockedCount:312},
-  {id:'a5',name:'Наставник',description:'Помогите 10 новичкам получить первый заказ',icon:'graduation-cap',unlockedCount:87},
-  {id:'a6',name:'Ветеран платформы',description:'Достигните 100 уровня',icon:'trending-up',unlockedCount:12},
+  {id:'a1',name:'Первый заказ',description:'Завершите свой первый заказ',icon:'check-circle-2',unlockedCount:18420,points:100,kind:'general'},
+  {id:'a2',name:'Всегда вовремя',description:'Сдайте 10 заказов досрочно',icon:'clock',unlockedCount:5210,points:100,kind:'general'},
+  {id:'a3',name:'Активный отзыв',description:'Оставьте 50 отзывов',icon:'message-square',unlockedCount:1840,points:100,kind:'general'},
+  {id:'a4',name:'Сложный проект',description:'Возьмите заказ максимальной сложности',icon:'star',unlockedCount:312,points:100,kind:'general'},
+  {id:'a5',name:'Наставник',description:'Помогите 10 новичкам получить первый заказ',icon:'graduation-cap',unlockedCount:87,points:100,kind:'general'},
+  {id:'a6',name:'Ветеран платформы',description:'Достигните 100 уровня',icon:'trending-up',unlockedCount:12,points:500,kind:'general'},
 ];
 
 let platformStats = {
@@ -1340,7 +1340,8 @@ function renderSpecialists(){
 function renderAchievements(){
   const grid = document.getElementById('achievementsGrid');
   if(!grid) return;
-  grid.innerHTML = achievements.map(a=>(
+  const general = achievements.filter(a=> a.kind !== 'skill');
+  grid.innerHTML = general.map(a=>(
     '<div class="ach-card frpg-glow-hover">'+
       '<div class="ach-icon"><i data-lucide="'+esc(a.icon)+'" class="icon"></i></div>'+
       '<div>'+
@@ -1350,6 +1351,127 @@ function renderAchievements(){
       '</div>'+
     '</div>'
   )).join('');
+  icons();
+}
+
+let achievementFilter = 'all';
+
+function renderAchievementsPage(){
+  const page = document.getElementById('achievementsPage');
+  if(!page) return;
+
+  const list = Array.isArray(achievements) ? achievements : [];
+  const unlockedList = currentUser && Array.isArray(currentUser.unlockedAchievements)
+    ? currentUser.unlockedAchievements
+    : [];
+  const unlocked = new Set(unlockedList.map(String));
+  const totalPoints = list.reduce((sum, a)=> sum + (Number(a.points) || 100), 0);
+  const earnedPoints = list.reduce((sum, a)=>{
+    return unlocked.has(String(a.id)) ? sum + (Number(a.points) || 100) : sum;
+  }, 0);
+  const unlockedCount = list.filter(a=> unlocked.has(String(a.id))).length;
+
+  const summary = document.getElementById('achSummary');
+  if(summary){
+    if(currentUser){
+      const level = Math.min(100, 1 + Math.floor(earnedPoints / 100));
+      const levelStep = 100;
+      const inLevel = Math.max(0, earnedPoints - (level - 1) * levelStep);
+      const progress = level >= 100 ? 100 : Math.max(0, Math.min(100, Math.round(inLevel / levelStep * 100)));
+      const toNext = level >= 100
+        ? 'Достигнут максимальный уровень аккаунта'
+        : 'До уровня ' + (level + 1) + ' — ' + Math.max(0, levelStep - inLevel) + ' очков';
+      summary.innerHTML =
+        '<div class="ach-summary-card">'+
+          '<div class="ach-summary-main">'+
+            '<div class="ach-summary-level">'+
+              '<span class="ach-summary-level-label">Уровень аккаунта</span>'+
+              '<strong class="fct-'+faceitTier(level)+'">'+level+'</strong>'+
+            '</div>'+
+            '<div class="ach-summary-info">'+
+              '<h2>'+fmt(earnedPoints)+' очков опыта</h2>'+
+              '<p>Открыто '+unlockedCount+' из '+list.length+' достижений. Каждые 100 очков повышают уровень аккаунта.</p>'+
+            '</div>'+
+          '</div>'+
+          '<div class="ach-summary-progress">'+
+            '<div class="ach-summary-progress-head"><span>'+toNext+'</span><span class="mono">'+inLevel+' / '+levelStep+'</span></div>'+
+            '<div class="progress-track fct-'+faceitTier(level)+'"><div class="progress-fill" style="width:'+progress+'%"></div></div>'+
+          '</div>'+
+        '</div>';
+    } else {
+      summary.innerHTML =
+        '<div class="ach-summary-card ach-summary-guest">'+
+          '<div class="ach-summary-main">'+
+            '<div class="ach-summary-icon"><i data-lucide="award" class="icon"></i></div>'+
+            '<div class="ach-summary-info">'+
+              '<h2>Достижения дают опыт</h2>'+
+              '<p>Всего за все достижения можно получить '+fmt(totalPoints)+' очков. Войдите, чтобы открывать их и повышать уровень аккаунта.</p>'+
+            '</div>'+
+          '</div>'+
+          '<div class="ach-summary-actions">'+
+            '<a class="btn btn-primary btn-sm" href="login.html?next='+encodeURIComponent('achievements.html')+'">Войти</a>'+
+            '<a class="btn btn-ghost btn-sm" href="register.html">Регистрация</a>'+
+          '</div>'+
+        '</div>';
+    }
+  }
+
+  const tabs = document.getElementById('achTabs');
+  if(tabs){
+    tabs.querySelectorAll('[data-ach-filter]').forEach(btn=>{
+      const value = btn.getAttribute('data-ach-filter') || 'all';
+      btn.classList.toggle('active', value === achievementFilter);
+      btn.onclick = ()=>{
+        achievementFilter = value;
+        renderAchievementsPage();
+      };
+    });
+  }
+
+  const filtered = list.filter(a=>{
+    const isUnlocked = unlocked.has(String(a.id));
+    if(achievementFilter === 'unlocked') return isUnlocked;
+    if(achievementFilter === 'locked') return !isUnlocked;
+    if(achievementFilter === 'general') return a.kind !== 'skill';
+    if(achievementFilter === 'skill') return a.kind === 'skill';
+    return true;
+  });
+
+  const count = document.getElementById('achToolbarCount');
+  if(count){
+    count.textContent = 'Показано ' + filtered.length + ' из ' + list.length +
+      (currentUser ? ' · открыто ' + unlockedCount : '');
+  }
+
+  const listEl = document.getElementById('achievementsList');
+  if(!listEl) return;
+  if(!filtered.length){
+    listEl.innerHTML = '<div class="empty-state ach-empty"><h3>Здесь пока пусто</h3><p>Попробуйте выбрать другой фильтр.</p></div>';
+    icons();
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(a=>{
+    const ok = unlocked.has(String(a.id));
+    const points = Number(a.points) || 100;
+    const skill = a.kind === 'skill' && a.skillName
+      ? '<span class="tag"><i data-lucide="layers" class="icon"></i>'+esc(a.skillName)+'</span>'
+      : '';
+    return (
+      '<article class="ach-page-card '+(ok?'unlocked':'locked')+'">'+
+        '<div class="ach-page-top">'+
+          '<div class="ach-page-icon"><i data-lucide="'+esc(a.icon || 'award')+'" class="icon"></i></div>'+
+          '<span class="ach-page-points">+'+fmt(points)+' очков опыта</span>'+
+        '</div>'+
+        '<h3 class="ach-page-name">'+esc(a.name)+'</h3>'+
+        '<p class="ach-page-desc">'+esc(a.description)+'</p>'+
+        '<div class="ach-page-meta">'+
+          '<span class="ach-status '+(ok?'is-unlocked':'is-locked')+'"><i data-lucide="'+(ok?'check-circle-2':'lock')+'" class="icon"></i>'+(ok?'Открыто':'Закрыто')+'</span>'+
+          skill+
+        '</div>'+
+      '</article>'
+    );
+  }).join('');
   icons();
 }
 
@@ -1430,6 +1552,7 @@ function renderProfilePage(){
       '<a href="orders.html?status=mine"><i data-lucide="zap" class="icon"></i>Мои заказы в каталоге</a>'+
       '<a href="applications.html"><i data-lucide="send" class="icon"></i>Мои отклики</a>'+
       '<a href="services.html"><i data-lucide="briefcase" class="icon"></i>Мои услуги</a>'+
+      '<a href="achievements.html"><i data-lucide="award" class="icon"></i>Достижения и опыт</a>'+
       '<button class="btn btn-ghost btn-sm" type="button" id="profileNewProjectBtn"><i data-lucide="plus" class="icon"></i>Создать проект</button>';
     const np = document.getElementById('profileNewProjectBtn');
     if(np) np.addEventListener('click', ()=> openProjectModal());
@@ -1457,25 +1580,12 @@ function renderProfilePage(){
       const label = document.getElementById('skillsPageLabel');
       if(label) label.textContent = '1 / '+pages.length;
     } else {
-      skillsEl.innerHTML = '<p class="empty-note">Направления не выбраны. <a href="services.html">Добавьте направления и уровни</a>.</p>';
+      skillsEl.innerHTML = '<p class="empty-note">Направления не выбраны. <a href="settings.html">Выберите направления в настройках</a>.</p>';
       const label = document.getElementById('skillsPageLabel');
       if(label) label.textContent = '1 / 1';
     }
   }
   setText('profileSkillsCount', skillList.length ? skillList.length + ' ' + plural(skillList.length, 'направление', 'направления', 'направлений') : '');
-
-  const unlocked = u.unlockedAchievements || [];
-  const achEl = document.getElementById('profileAchievements');
-  if(achEl) achEl.innerHTML = achievements.map(a=>{
-    const ok = unlocked.includes(a.id);
-    return (
-      '<div class="ach-mini'+(ok?'':' locked')+'">'+
-        '<div class="ach-mini-icon"><i data-lucide="'+(ok?esc(a.icon):'lock')+'" class="icon"></i></div>'+
-        '<div><div class="ach-mini-name">'+esc(a.name)+'</div><div class="ach-mini-desc">'+esc(a.description)+'</div></div>'+
-      '</div>'
-    );
-  }).join('');
-  setText('profileAchievementsCount', unlocked.length + ' из ' + achievements.length);
 
   const reviewList = Array.isArray(u.reviews) ? u.reviews : (Array.isArray(reviews) ? reviews : []);
   setText('profileReviewsRating', '★ ' + Number(u.rating || 0).toFixed(2));
@@ -1801,33 +1911,34 @@ function renderServicesPage(){
         '<p>Опишите, что вы делаете, укажите цену и срок — заказчики увидят ваши услуги.</p>'+
         '<button class="btn btn-primary" type="button" data-add-service><i data-lucide="plus" class="icon"></i>Добавить услугу</button>'+
       '</div>';
-  renderSkillEditor();
   icons();
 }
 
-function renderSkillEditor(){
-  const box = document.getElementById('skillEditor');
+function renderSettingsSkillEditor(){
+  const box = document.getElementById('settingsSkillEditor');
   if(!box) return;
-  const mine = new Map(((currentUser && currentUser.skills) || []).map(s=>[s.id, Math.max(1, Number(s.level) || 1)]));
+  const mine = new Map(((currentUser && currentUser.skills) || []).map(s=>[String(s.id), Math.max(1, Number(s.level) || 1)]));
   box.innerHTML = skills.map(sk=>{
-    const checked = mine.has(sk.id);
-    const lvl = checked ? mine.get(sk.id) : 1;
+    const checked = mine.has(String(sk.id));
+    const lvl = checked ? mine.get(String(sk.id)) : 1;
     return '<label class="skill-editor-row">'+
       '<input type="checkbox" name="skill" value="'+esc(sk.id)+'"'+(checked?' checked':'')+' />'+
       '<span class="skill-editor-name">'+esc(sk.name)+'</span>'+
-      '<input type="number" class="skill-level-input" min="1" max="10" step="1" value="'+lvl+'"'+(checked?'':' disabled')+' aria-label="Уровень направления '+esc(sk.name)+'" />'+
+      '<span class="tag'+(checked?' tag-primary':'')+'">'+(checked ? 'ур. ' + lvl : 'не выбрано')+'</span>'+
     '</label>';
   }).join('');
-  const counter = document.getElementById('skillEditorCount');
+  const counter = document.getElementById('settingsSkillsCount');
   if(counter) counter.textContent = mine.size + ' из ' + skills.length;
   box.querySelectorAll('.skill-editor-row input[type="checkbox"]').forEach(cb=>{
     cb.addEventListener('change', ()=>{
-      const row = cb.closest('.skill-editor-row');
-      const levelInput = row.querySelector('.skill-level-input');
-      levelInput.disabled = !cb.checked;
-      if(!cb.checked) levelInput.value = 1;
       const picked = box.querySelectorAll('input[type="checkbox"]:checked').length;
       if(counter) counter.textContent = picked + ' из ' + skills.length;
+      const tag = cb.closest('.skill-editor-row').querySelector('.tag');
+      if(tag){
+        const item = ((currentUser && currentUser.skills) || []).find(s=>String(s.id) === String(cb.value));
+        tag.textContent = cb.checked ? (item ? 'ур. ' + Math.max(1, Number(item.level) || 1) : 'ур. 1') : 'не выбрано';
+        tag.classList.toggle('tag-primary', cb.checked);
+      }
     });
   });
   icons();
@@ -1841,6 +1952,7 @@ function renderAll(){
   renderOrders();
   renderSpecialists();
   renderAchievements();
+  renderAchievementsPage();
   renderProfilePage();
   renderApplicationsPage();
   renderServicesPage();
@@ -2262,32 +2374,27 @@ async function deleteMyService(id){
   }
 }
 
-async function saveSkillLevels(){
+async function saveProfileSkills(){
   if(!currentUser) return;
-  const box = document.getElementById('skillEditor');
-  const btn = document.getElementById('saveSkillsBtn');
+  const box = document.getElementById('settingsSkillEditor');
+  const btn = document.getElementById('saveProfileSkillsBtn');
   if(!box) return;
 
   const chosen = [];
   box.querySelectorAll('.skill-editor-row').forEach(row=>{
     const cb = row.querySelector('input[type="checkbox"]');
     if(!cb || !cb.checked) return;
-    const levelInput = row.querySelector('.skill-level-input');
-    const level = Math.max(1, Math.min(10, Number(levelInput.value) || 1));
-    chosen.push({ id: cb.value, level });
+    chosen.push({ id: cb.value });
   });
-  if(chosen.length > skills.length){
-    toast('Слишком много направлений', 'Выберите не больше ' + skills.length + ' направлений.', 'error');
-    return;
-  }
 
   if(!API_MODE){
     currentUser.skills = chosen.map(x=>{
       const base = skills.find(s=>s.id === x.id) || { id:x.id, name:x.id };
-      return Object.assign({}, base, { level:x.level });
+      const old = (currentUser.skills || []).find(s=>String(s.id) === String(x.id));
+      return Object.assign({}, base, { level: old ? old.level : 1 });
     });
+    renderSettingsPage();
     renderProfilePage();
-    renderSkillEditor();
     toast('Направления обновлены', 'Демо-режим: изменения не сохранятся.', 'info');
     return;
   }
@@ -2297,9 +2404,9 @@ async function saveSkillLevels(){
   try {
     const res = await api('/api/me', { method:'PATCH', body:{ skills: chosen } });
     if(res && res.user) currentUser = res.user;
-    toast('Направления сохранены', chosen.length ? 'Уровни обновлены в профиле.' : 'Список направлений очищен.');
+    toast('Направления сохранены', chosen.length ? 'Выбранные направления отображаются в профиле.' : 'Список направлений очищен.');
+    renderSettingsPage();
     renderProfilePage();
-    renderSkillEditor();
   } catch (err) {
     toast('Не удалось сохранить', err.message, 'error');
   } finally {
@@ -2321,9 +2428,6 @@ function setupServicesPage(){
       deleteMyService(del.getAttribute('data-service-delete'));
     }
   });
-
-  const saveBtn = document.getElementById('saveSkillsBtn');
-  if(saveBtn) saveBtn.addEventListener('click', saveSkillLevels);
 }
 
 /* ---------- Гостевые действия ---------- */
@@ -3193,14 +3297,6 @@ function renderSpecialistPage(s){
   if(onlineDot) onlineDot.style.display = s.isOnline ? '' : 'none';
   set('specBio', s.bio || 'Специалист пока не заполнил описание.');
 
-  const statsEl = document.getElementById('specStats');
-  if(statsEl){
-    statsEl.innerHTML = [
-      {icon:'star', label:'Рейтинг', value:Number(s.rating).toFixed(2)},
-      {icon:'reviews', label:'Отзывов', value:s.reviewsCount}
-    ].map(x=>`<div class="stat-box"><i data-lucide="${x.icon}" class="icon"></i><div class="v mono">${x.value}</div><div class="l">${x.label}</div></div>`).join('');
-  }
-
   const skillsEl = document.getElementById('specSkills');
   if(skillsEl && s.skills){
     skillsEl.innerHTML = (s.skills || []).map(sk=>`
@@ -3215,12 +3311,14 @@ function renderSpecialistPage(s){
 
   const achEl = document.getElementById('specAchievements');
   if(achEl && s.unlockedAchievements){
-    const unlocked = s.unlockedAchievements || [];
-    achEl.innerHTML = achievements.map(a=>{
-      const ok = unlocked.includes(a.id);
-      return `<div class="ach-mini${ok?'':'locked'}"><div class="ach-mini-icon"><i data-lucide="${ok?esc(a.icon):'lock'}" class="icon"></i></div><div><div class="ach-mini-name">${esc(a.name)}</div><div class="ach-mini-desc">${esc(a.description)}</div></div></div>`;
-    }).join('');
+    const unlocked = new Set((s.unlockedAchievements || []).map(String));
+    const earned = achievements.filter(a=> unlocked.has(String(a.id)));
+    achEl.innerHTML = earned.length
+      ? earned.map(a=>`<div class="ach-mini"><div class="ach-mini-icon"><i data-lucide="${esc(a.icon)}" class="icon"></i></div><div><div class="ach-mini-name">${esc(a.name)}</div><div class="ach-mini-desc">${esc(a.description)}</div></div></div>`).join('')
+      : '<div class="ach-mini ach-empty"><div class="ach-mini-desc">Полученных достижений пока нет.</div></div>';
   }
+
+  renderSpecialistReviews(s);
 
   const btn = document.getElementById('specMessageBtn');
   if(btn){
@@ -3230,6 +3328,123 @@ function renderSpecialistPage(s){
       location.href = `messages.html?with=${s.id}`;
     };
   }
+  icons();
+}
+
+function reviewCardHTML(r){
+  return '<div class="review">'+
+    '<div class="review-head"><span class="review-author">'+esc(r.author)+'</span><span class="review-date">'+timeAgo(r.date)+'</span></div>'+
+    '<div class="review-project">'+esc(r.project)+'</div>'+
+    '<div class="review-stars">'+'<i data-lucide="star" class="icon"></i>'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))+'</div>'+
+    '<p class="review-text">'+esc(r.text)+'</p>'+
+  '</div>';
+}
+
+function renderSpecialistReviews(s){
+  const section = document.getElementById('specReviewsSection');
+  if(section) section.classList.remove('hidden');
+
+  const list = Array.isArray(s.reviews) ? s.reviews : [];
+  const listEl = document.getElementById('specReviews');
+  if(listEl){
+    listEl.innerHTML = list.length
+      ? list.map(reviewCardHTML).join('')
+      : '<p class="empty-note">Отзывов пока нет. Станьте первым, кто поделится впечатлениями.</p>';
+  }
+
+  const summary = document.getElementById('specReviewsSummary');
+  if(summary){
+    const count = Math.max(Number(s.reviewsCount) || 0, list.length);
+    const rating = Number(s.rating) || 0;
+    summary.innerHTML =
+      '<span class="reviews-rating">★ ' + rating.toFixed(2) + '</span>' +
+      '<span>' + count + ' ' + plural(count, 'отзыв', 'отзыва', 'отзывов') + '</span>';
+  }
+
+  const wrap = document.getElementById('specReviewFormWrap');
+  if(!wrap) return;
+
+  if(!currentUser){
+    wrap.innerHTML =
+      '<div class="review-form-cta">'+
+        '<p>Войдите, чтобы оставить отзыв специалисту.</p>'+
+        '<a class="btn btn-primary btn-sm" href="'+esc(loginUrl('specialist.html?id=' + s.id))+'">Войти и оставить отзыв</a>'+
+      '</div>';
+    return;
+  }
+  if(String(currentUser.id) === String(s.id)){
+    wrap.innerHTML = '<div class="review-form-cta"><p>Это ваш профиль. Отзывы оставляют другие пользователи.</p></div>';
+    return;
+  }
+
+  wrap.innerHTML =
+    '<form class="review-form" id="specReviewForm" novalidate>'+
+      '<div class="review-form-top">'+
+        '<strong>Оставить отзыв</strong>'+
+        '<div class="rating-input" id="specReviewRating" role="radiogroup" aria-label="Оценка специалиста">'+
+          [1,2,3,4,5].map(n=>'<button type="button" class="rating-star'+(n<=5?' active':'')+'" data-rating="'+n+'" aria-label="'+n+' из 5" aria-pressed="'+(n<=5?'true':'false')+'"><i data-lucide="star" class="icon"></i></button>').join('')+
+        '</div>'+
+      '</div>'+
+      '<input type="hidden" id="specReviewRatingValue" value="5" />'+
+      '<label class="field"><span>Проект</span><input id="specReviewProject" maxlength="120" placeholder="Название проекта или заказа" required /></label>'+
+      '<label class="field"><span>Отзыв</span><textarea id="specReviewText" rows="4" maxlength="600" placeholder="Расскажите о сотрудничестве: сроки, качество, общение" required></textarea></label>'+
+      '<div class="review-form-actions">'+
+        '<button class="btn btn-primary" type="submit"><i data-lucide="send" class="icon"></i>Отправить отзыв</button>'+
+        '<span class="review-form-hint" id="specReviewRatingHint">Оценка: 5 из 5</span>'+
+      '</div>'+
+    '</form>';
+
+  const ratingBox = document.getElementById('specReviewRating');
+  const ratingValue = document.getElementById('specReviewRatingValue');
+  const ratingHint = document.getElementById('specReviewRatingHint');
+  const setRating = (value)=>{
+    const v = Math.max(1, Math.min(5, Number(value) || 5));
+    ratingValue.value = v;
+    ratingHint.textContent = 'Оценка: ' + v + ' из 5';
+    ratingBox.querySelectorAll('.rating-star').forEach(b=>{
+      const active = Number(b.getAttribute('data-rating')) <= v;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  };
+  ratingBox.querySelectorAll('.rating-star').forEach(b=>{
+    b.onclick = ()=> setRating(b.getAttribute('data-rating'));
+  });
+  setRating(5);
+
+  const form = document.getElementById('specReviewForm');
+  form.onsubmit = async (e)=>{
+    e.preventDefault();
+    const projectInput = document.getElementById('specReviewProject');
+    const textInput = document.getElementById('specReviewText');
+    const project = projectInput.value.trim();
+    const text = textInput.value.trim();
+    const rating = Number(ratingValue.value) || 5;
+    if(!project){
+      toast('Укажите проект', 'Напишите, по какому проекту или заказу оставляете отзыв.', 'error');
+      projectInput.focus();
+      return;
+    }
+    if(text.length < 5){
+      toast('Отзыв слишком короткий', 'Добавьте хотя бы несколько слов о сотрудничестве.', 'error');
+      textInput.focus();
+      return;
+    }
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const res = await api('/api/review', { method:'POST', body:{ userId: s.id, project, rating, text } });
+      s.reviews = [res.review].concat(Array.isArray(s.reviews) ? s.reviews : []);
+      s.rating = res.rating || s.rating;
+      s.reviewsCount = res.reviewsCount || s.reviewsCount;
+      toast('Отзыв опубликован', 'Спасибо! Он уже виден в профиле специалиста.');
+      renderSpecialistPage(s);
+    } catch(err){
+      submit.disabled = false;
+      toast('Не удалось отправить отзыв', err.message, 'error');
+      if(err.status === 401) setTimeout(()=>{ location.href = loginUrl('specialist.html?id=' + s.id); }, 900);
+    }
+  };
   icons();
 }
 
@@ -3581,6 +3796,10 @@ function renderSettingsPage(){
   if(specInp) specInp.value = currentUser.specialization || '';
   if(cityInp) cityInp.value = currentUser.city || '';
   if(bioInp) bioInp.value = currentUser.bio || '';
+
+  renderSettingsSkillEditor();
+  const saveSkillsBtn = document.getElementById('saveProfileSkillsBtn');
+  if(saveSkillsBtn) saveSkillsBtn.onclick = saveProfileSkills;
 
   const profForm = document.getElementById('settingsProfileForm');
   if(profForm){
