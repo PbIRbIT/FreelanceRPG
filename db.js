@@ -82,10 +82,8 @@ db.exec(`
     title TEXT NOT NULL,
     description TEXT NOT NULL,
     client_name TEXT NOT NULL,
-    category TEXT NOT NULL,
     budget INTEGER NOT NULL,
     difficulty INTEGER NOT NULL,
-    deadline_days INTEGER NOT NULL,
     required_level INTEGER NOT NULL,
     posted_at TEXT NOT NULL,
     author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -248,14 +246,14 @@ const seedSpecialists = [
 ];
 
 const seedProjects = [
-  {title:'Собрать вертикальный срез игры на Unity',description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',clientName:'ООО «Серебряный Рог»',category:'Программирование',budget:280000,difficulty:5,applicants:14,deadline:45,tags:['Unity','C#','Прототип','Оптимизация'],daysAgo:4,requiredLevel:40},
-  {title:'Доработать боевую систему — страдает баланс',description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',clientName:'ИП Бзик',category:'Геймдизайн',budget:65000,difficulty:3,applicants:8,deadline:12,tags:['Механики','Баланс','Анимация'],daysAgo:2,requiredLevel:15},
-  {title:'Разработать визуальный стиль для инди-игры',description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',clientName:'Тихая Прибыль',category:'2D-арт и UI',budget:38000,difficulty:2,applicants:21,deadline:7,tags:['Концепт-арт','Иконки','Спрайты'],daysAgo:1,requiredLevel:5},
-  {title:'Настроить выделенные серверы для мультиплеера',description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',clientName:'Маркетплейс «Все Товары»',category:'Программирование',budget:145000,difficulty:4,applicants:6,deadline:21,tags:['Мультиплеер','Оптимизация','C++'],daysAgo:6,requiredLevel:30},
-  {title:'Провести плейтест и собрать обратную связь',description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',clientName:'FreelanceRPG Research',category:'QA и плейтесты',budget:72000,difficulty:3,applicants:5,deadline:18,tags:['Плейтест','Механики','Баланс'],daysAgo:3,requiredLevel:20},
-  {title:'Портировать игру на мобильные устройства',description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',clientName:'Странствующие Торговцы',category:'Программирование',budget:210000,difficulty:4,applicants:11,deadline:60,tags:['Unity','Мультиплеер','Оптимизация'],daysAgo:9,requiredLevel:35},
-  {title:'Написать лор и диалоги для RPG',description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',clientName:'Таверна «Деплой»',category:'Нарратив и локализация',budget:24000,difficulty:2,applicants:17,deadline:10,tags:['Сценарий','Лор','Диалоги'],daysAgo:0,requiredLevel:5},
-  {title:'Собрать систему экономики и прогрессии',description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',clientName:'FreelanceRPG Research',category:'Геймдизайн',budget:195000,difficulty:5,applicants:4,deadline:35,tags:['Экономика','Баланс','Планирование'],daysAgo:7,requiredLevel:45}
+  {title:'Собрать вертикальный срез игры на Unity',description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',clientName:'ООО «Серебряный Рог»',budget:280000,difficulty:5,applicants:14,tags:['Unity','C#','Прототип','Оптимизация'],daysAgo:4,requiredLevel:40},
+  {title:'Доработать боевую систему — страдает баланс',description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',clientName:'ИП Бзик',budget:65000,difficulty:3,applicants:8,tags:['Механики','Баланс','Анимация'],daysAgo:2,requiredLevel:15},
+  {title:'Разработать визуальный стиль для инди-игры',description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',clientName:'Тихая Прибыль',budget:38000,difficulty:2,applicants:21,tags:['Концепт-арт','Иконки','Спрайты'],daysAgo:1,requiredLevel:5},
+  {title:'Настроить выделенные серверы для мультиплеера',description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',clientName:'Маркетплейс «Все Товары»',budget:145000,difficulty:4,applicants:6,tags:['Мультиплеер','Оптимизация','C++'],daysAgo:6,requiredLevel:30},
+  {title:'Провести плейтест и собрать обратную связь',description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',clientName:'FreelanceRPG Research',budget:72000,difficulty:3,applicants:5,tags:['Плейтест','Механики','Баланс'],daysAgo:3,requiredLevel:20},
+  {title:'Портировать игру на мобильные устройства',description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',clientName:'Странствующие Торговцы',budget:210000,difficulty:4,applicants:11,tags:['Unity','Мультиплеер','Оптимизация'],daysAgo:9,requiredLevel:35},
+  {title:'Написать лор и диалоги для RPG',description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',clientName:'Таверна «Деплой»',budget:24000,difficulty:2,applicants:17,tags:['Сценарий','Лор','Диалоги'],daysAgo:0,requiredLevel:5},
+  {title:'Собрать систему экономики и прогрессии',description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',clientName:'FreelanceRPG Research',budget:195000,difficulty:5,applicants:4,tags:['Экономика','Баланс','Планирование'],daysAgo:7,requiredLevel:45}
 ];
 
 /* Заказы — короткие поручения одному исполнителю. */
@@ -407,12 +405,12 @@ function seed(){
     });
 
     const insertProject = db.prepare(`
-      INSERT INTO projects (title, description, client_name, category, budget, difficulty, deadline_days, required_level, posted_at, author_id, status)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?)
+      INSERT INTO projects (title, description, client_name, budget, difficulty, required_level, posted_at, author_id, status)
+      VALUES (?,?,?,?,?,?,?,?,?)
     `);
     seedProjects.forEach(p=>{
       const postedAt = new Date(Date.now() - (p.daysAgo || 0) * 86400000).toISOString();
-      const res = insertProject.run(p.title, p.description, p.clientName, p.category, p.budget, p.difficulty, p.deadline, p.requiredLevel, postedAt, null, 'open');
+      const res = insertProject.run(p.title, p.description, p.clientName, p.budget, p.difficulty, p.requiredLevel, postedAt, null, 'open');
       const pid = Number(res.lastInsertRowid);
       p.tags.forEach(tag=>{
         db.prepare('INSERT OR IGNORE INTO project_tags (project_id, tag) VALUES (?,?)').run(pid, tag);
@@ -608,6 +606,64 @@ seed();
   }
 })();
 
+/* Историческая миграция v1: начисляем старую награду за завершённые заказы
+   и открываем «Первый заказ». Миграция v2 ниже пересчитывает опыт. */
+(function backfillOrderRewards(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'order_rewards_v1'").get();
+  if(flag) return;
+
+  const rows = db.prepare(`
+    SELECT id, category, budget, assignee_id
+    FROM orders
+    WHERE status = 'completed' AND assignee_id IS NOT NULL
+    ORDER BY id
+  `).all();
+
+  db.exec('BEGIN');
+  try {
+    rows.forEach(order=>{
+      const calc = legacyOrderXpReward(order.category, order.budget);
+      applyExperience(order.assignee_id, calc.xp);
+      db.prepare('UPDATE users SET completed_projects = completed_projects + 1 WHERE id = ?').run(order.assignee_id);
+      syncOrderAchievements(order.assignee_id);
+    });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('order_rewards_v1', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
+/* Пересчитываем опыт за уже завершённые заказы по формуле
+   «стоимость × доля от среднего бюджета категории». */
+(function backfillOrderRewardsV2(){
+  const flag = db.prepare("SELECT value FROM settings WHERE key = 'order_rewards_v2'").get();
+  if(flag) return;
+
+  const rows = db.prepare(`
+    SELECT id, category, budget, assignee_id
+    FROM orders
+    WHERE status = 'completed' AND assignee_id IS NOT NULL
+    ORDER BY id
+  `).all();
+
+  db.exec('BEGIN');
+  try {
+    rows.forEach(order=>{
+      const oldXp = legacyOrderXpReward(order.category, order.budget).xp;
+      const newXp = orderXpReward(order.category, order.budget).xp;
+      const delta = newXp - oldXp;
+      if(delta > 0) applyExperience(order.assignee_id, delta);
+    });
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('order_rewards_v2', '1')").run();
+    db.exec('COMMIT');
+  } catch(e){
+    db.exec('ROLLBACK');
+    throw e;
+  }
+})();
+
 /* Каталог тегов по направлениям (идемпотентно) */
 (function seedTagsCatalog(){
   const ins = db.prepare('INSERT OR IGNORE INTO category_tags (category, tag, sort) VALUES (?,?,?)');
@@ -779,25 +835,11 @@ function pickDirections(text){
   const flag = db.prepare("SELECT value FROM settings WHERE key = 'categories_gamedev_v1'").get();
   if(flag) return;
 
-  const renameProjectCategory = {
-    'Frontend': 'Программирование',
-    'Backend': 'Программирование',
-    'Mobile': 'Программирование',
-    'DevOps': 'Программирование',
-    'Data Science': 'Программирование',
-    'Дизайн': '2D-арт и UI',
-    'Контент': 'Нарратив и локализация',
-    'Исследования': 'Геймдизайн'
-  };
-
   db.exec('BEGIN');
   try {
     const upd = db.prepare('UPDATE categories SET name = ?, icon = ? WHERE id = ?');
     seedCategories.forEach(([id, name, icon])=>upd.run(name, icon, id));
     db.prepare("DELETE FROM categories WHERE id NOT IN ('cat1','cat2','cat3','cat4','cat5','cat6','cat7','cat8')").run();
-
-    const updProject = db.prepare('UPDATE projects SET category = ? WHERE category = ?');
-    Object.entries(renameProjectCategory).forEach(([from, to])=>updProject.run(to, from));
 
     db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('categories_gamedev_v1', '1')").run();
     db.exec('COMMIT');
@@ -917,63 +959,63 @@ function pickDirections(text){
       old:'Восстановить работу легаси-портала на PHP',
       title:'Собрать вертикальный срез игры на Unity',
       description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',
-      category:'Программирование', budget:280000, difficulty:5, deadline:45,
+      budget:280000, difficulty:5,
       tags:['Unity','C#','Прототип','Оптимизация']
     },
     {
       old:'Доработать лендинг — страдает конверсия',
       title:'Доработать боевую систему — страдает баланс',
       description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',
-      category:'Геймдизайн', budget:65000, difficulty:3, deadline:12,
+      budget:65000, difficulty:3,
       tags:['Механики','Баланс','Анимация']
     },
     {
       old:'Разработать фирменный стиль для нового бренда',
       title:'Разработать визуальный стиль для инди-игры',
       description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',
-      category:'2D-арт и UI', budget:38000, difficulty:2, deadline:7,
+      budget:38000, difficulty:2,
       tags:['Концепт-арт','Иконки','Спрайты']
     },
     {
       old:'Подготовить инфраструктуру к пиковому трафику',
       title:'Настроить выделенные серверы для мультиплеера',
       description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',
-      category:'Программирование', budget:145000, difficulty:4, deadline:21,
+      budget:145000, difficulty:4,
       tags:['Мультиплеер','Оптимизация','C++']
     },
     {
       old:'Провести UX-исследование пользователей',
       title:'Провести плейтест и собрать обратную связь',
       description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',
-      category:'QA и плейтесты', budget:72000, difficulty:3, deadline:18,
+      budget:72000, difficulty:3,
       tags:['Плейтест','Механики','Баланс']
     },
     {
       old:'Разработать мобильное приложение-компаньон',
       title:'Портировать игру на мобильные устройства',
       description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',
-      category:'Программирование', budget:210000, difficulty:4, deadline:60,
+      budget:210000, difficulty:4,
       tags:['Unity','Мультиплеер','Оптимизация']
     },
     {
       old:'Написать серию статей для блога',
       title:'Написать лор и диалоги для RPG',
       description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',
-      category:'Нарратив и локализация', budget:24000, difficulty:2, deadline:10,
+      budget:24000, difficulty:2,
       tags:['Сценарий','Лор','Диалоги']
     },
     {
       old:'Построить модель предсказания оттока клиентов',
       title:'Собрать систему экономики и прогрессии',
       description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',
-      category:'Геймдизайн', budget:195000, difficulty:5, deadline:35,
+      budget:195000, difficulty:5,
       tags:['Экономика','Баланс','Планирование']
     }
   ];
 
   const find = db.prepare('SELECT id FROM projects WHERE title = ?');
   const update = db.prepare(`
-    UPDATE projects SET title = ?, description = ?, category = ?, budget = ?, difficulty = ?, deadline_days = ?
+    UPDATE projects SET title = ?, description = ?, budget = ?, difficulty = ?
     WHERE id = ?
   `);
   const clearTags = db.prepare('DELETE FROM project_tags WHERE project_id = ?');
@@ -984,7 +1026,7 @@ function pickDirections(text){
     items.forEach(item=>{
       const row = find.get(item.old);
       if(!row) return;
-      update.run(item.title, item.description, item.category, item.budget, item.difficulty, item.deadline, row.id);
+      update.run(item.title, item.description, item.budget, item.difficulty, row.id);
       clearTags.run(row.id);
       item.tags.forEach(tag=>insertTag.run(row.id, tag));
     });
@@ -993,6 +1035,15 @@ function pickDirections(text){
   } catch(e){
     db.exec('ROLLBACK');
     throw e;
+  }
+})();
+
+/* Убираем у проектов общую категорию и срок: направление определяется тегами. */
+(function dropProjectLegacyFields(){
+  for(const column of ['category', 'deadline_days']){
+    try {
+      db.exec('ALTER TABLE projects DROP COLUMN ' + column);
+    } catch(e){ /* колонки уже нет */ }
   }
 })();
 
@@ -1185,11 +1236,9 @@ function getProjects(userId){
       title: row.title,
       description: row.description,
       clientName: row.client_name,
-      category: row.category,
       budget: row.budget,
-      xpReward: projectXpReward(row.category, row.budget).xp,
+      xpReward: projectXpReward(row.budget).xp,
       applicantsCount: applicants,
-      deadlineDays: row.deadline_days,
       tags: tagStmt.all(row.id).map(r=>r.tag),
       postedAt: row.posted_at,
       requiredLevel: row.required_level,
@@ -1215,6 +1264,7 @@ function mapOrderRow(row, userId){
     clientName: row.client_name,
     category: row.category,
     budget: row.budget,
+    xpReward: orderXpReward(row.category, row.budget).xp,
     deadlineDays: row.deadline_days,
     postedAt: row.posted_at,
     status: row.status,
@@ -1316,9 +1366,38 @@ function updateOrderStatus(orderId, status, userId){
     if(!isAuthor) throw httpError(403, 'Завершить заказ может только заказчик.');
     if(order.status === 'cancelled') throw httpError(409, 'Отменённый заказ нельзя завершить.');
     if(order.status === 'completed') return getOrderById(orderId, userId);
+    if(!order.assignee_id) throw httpError(409, 'Заказ ещё не взят исполнителем.');
+
     const now = new Date().toISOString();
-    db.prepare("UPDATE orders SET status = 'completed', completed_at = ? WHERE id = ?").run(now, orderId);
-    return getOrderById(orderId, userId);
+    let reward = null;
+
+    db.exec('BEGIN');
+    try {
+      db.prepare("UPDATE orders SET status = 'completed', completed_at = ? WHERE id = ?").run(now, orderId);
+
+      /* Награда уходит исполнителю, а не заказчику. */
+      const calc = orderXpReward(order.category, order.budget);
+      const exp = applyExperience(order.assignee_id, calc.xp);
+      db.prepare('UPDATE users SET completed_projects = completed_projects + 1 WHERE id = ?').run(order.assignee_id);
+      const achievements = syncOrderAchievements(order.assignee_id);
+
+      reward = {
+        userId: String(order.assignee_id),
+        xpGained: calc.xp,
+        averageBudget: calc.averageBudget,
+        level: exp ? exp.level : null,
+        levelUps: exp ? exp.levelUps : 0,
+        achievements
+      };
+      db.exec('COMMIT');
+    } catch(e){
+      db.exec('ROLLBACK');
+      throw e;
+    }
+
+    const result = getOrderById(orderId, userId);
+    if(result) result.reward = reward;
+    return result;
   }
 
   if(status === 'cancelled'){
@@ -1524,19 +1603,19 @@ function getAllServices(){
 
 function getMyApplications(userId){
   if(!userId) return [];
+  const tagStmt = db.prepare('SELECT tag FROM project_tags WHERE project_id = ? ORDER BY rowid');
   return db.prepare(`
     SELECT a.id, a.project_id AS projectId, a.created_at AS createdAt,
-           p.title, p.category, p.budget, p.status, p.deadline_days AS deadlineDays
+           p.title, p.budget, p.status
     FROM applications a JOIN projects p ON p.id = a.project_id
     WHERE a.user_id = ? ORDER BY datetime(a.created_at) DESC, a.id DESC
   `).all(userId).map(r=>({
     id: String(r.id),
     projectId: String(r.projectId),
     title: r.title,
-    category: r.category,
     budget: r.budget,
     status: r.status,
-    deadlineDays: r.deadlineDays,
+    tags: tagStmt.all(r.projectId).map(x=>x.tag),
     createdAt: r.createdAt
   }));
 }
@@ -1717,18 +1796,14 @@ function createProject(userId, data){
 
   const title = String(data.title || '').trim();
   const description = String(data.description || '').trim();
-  const category = String(data.category || '').trim();
   const budget = Number(data.budget);
-  const deadline = Number(data.deadlineDays);
   const visibility = data.visibility === 'private' ? 'private' : 'public';
 
   if(title.length < 5) throw httpError(400, 'Название — минимум 5 символов.');
   if(title.length > 120) throw httpError(400, 'Название — максимум 120 символов.');
   if(description.length < 20) throw httpError(400, 'Описание — минимум 20 символов.');
   if(description.length > 1200) throw httpError(400, 'Описание — максимум 1200 символов.');
-  if(!db.prepare('SELECT 1 AS c FROM categories WHERE name = ?').get(category)) throw httpError(400, 'Выберите категорию.');
   if(!Number.isFinite(budget) || budget < 100 || budget > 10000000) throw httpError(400, 'Укажите бюджет от 100 до 10 000 000 ₽.');
-  if(!Number.isFinite(deadline) || deadline < 1 || deadline > 365) throw httpError(400, 'Срок — от 1 до 365 дней.');
 
   const tags = Array.isArray(data.tags)
     ? [...new Set(data.tags.map(t=>String(t).trim()).filter(Boolean))].slice(0, 8)
@@ -1749,9 +1824,9 @@ function createProject(userId, data){
   db.exec('BEGIN');
   try {
     const res = db.prepare(`
-      INSERT INTO projects (title, description, client_name, category, budget, difficulty, deadline_days, required_level, posted_at, author_id, status, visibility)
-      VALUES (?,?,?,?,?,?,?,?,?,?, 'open', ?)
-    `).run(title, description, user.name, category, Math.round(budget), 0, deadline, 0, now, user.id, visibility);
+      INSERT INTO projects (title, description, client_name, budget, difficulty, required_level, posted_at, author_id, status, visibility)
+      VALUES (?,?,?,?,?,?,?,?, 'open', ?)
+    `).run(title, description, user.name, Math.round(budget), 0, 0, now, user.id, visibility);
 
     const pid = Number(res.lastInsertRowid);
 
@@ -1770,7 +1845,6 @@ function createProject(userId, data){
       insertMember.run(pid, target.id, invite.role, user.id, now);
     }
 
-    db.prepare('UPDATE categories SET projects_count = projects_count + 1 WHERE name = ?').run(category);
     db.prepare("UPDATE settings SET value = CAST(value AS INTEGER) + 1 WHERE key = 'active_projects'").run();
     db.exec('COMMIT');
     return { id: String(pid) };
@@ -2037,15 +2111,13 @@ function getProjectById(id, userId){
   const tags = db.prepare('SELECT tag FROM project_tags WHERE project_id = ? ORDER BY rowid').all(id).map(r=>r.tag);
   const author = row.author_id ? findUserById(row.author_id) : null;
   const members = getProjectMembers(id);
-  const xpCalc = projectXpReward(row.category, row.budget);
+  const xpCalc = projectXpReward(row.budget);
   return {
     id: String(row.id),
     title: row.title,
     description: row.description,
     clientName: row.client_name,
-    category: row.category,
     budget: row.budget,
-    deadlineDays: row.deadline_days,
     requiredLevel: row.required_level,
     tags,
     postedAt: row.posted_at,
@@ -2253,22 +2325,71 @@ function getUserLevelData(userId){
   };
 }
 
-/* Опыт за проект: бюджет × коэффициент среднего бюджета категории.
-   Коэффициент = средний бюджет категории в миллионах рублей. */
+/* Опыт за проект: бюджет × коэффициент среднего бюджета всех проектов.
+   Коэффициент = средний бюджет в миллионах рублей. */
 const XP_COEFFICIENT_BASE = 1000000;
 
-function categoryXpCoefficient(category){
-  const row = db.prepare('SELECT AVG(budget) AS avgBudget FROM projects WHERE category = ?').get(category);
-  const avg = Number(row && row.avgBudget) || 0;
-  return Math.min(2, Math.max(0.001, avg / XP_COEFFICIENT_BASE));
+function averageProjectBudget(){
+  const row = db.prepare('SELECT AVG(budget) AS avgBudget FROM projects').get();
+  return Number(row && row.avgBudget) || 0;
 }
 
-function projectXpReward(category, budget){
-  const coefficient = categoryXpCoefficient(category);
+function projectXpReward(budget){
+  const average = averageProjectBudget();
+  const coefficient = Math.min(2, Math.max(0.001, average / XP_COEFFICIENT_BASE));
   return {
+    averageBudget: average,
     coefficient,
     xp: Math.max(1, Math.round(Number(budget || 0) * coefficient))
   };
+}
+
+/* Опыт за заказ: стоимость × (стоимость / средний бюджет заказов в категории).
+   Если заказ дешевле среднего, коэффициент меньше единицы, и награда
+   составляет соответствующую долю его стоимости. */
+function averageOrderBudget(category){
+  const row = db.prepare('SELECT AVG(budget) AS avgBudget FROM orders WHERE category = ?').get(category);
+  return Number(row && row.avgBudget) || 0;
+}
+
+function orderXpReward(category, budget){
+  const amount = Number(budget || 0);
+  const average = averageOrderBudget(category);
+  const ratio = average > 0 ? amount / average : 0;
+  return {
+    averageBudget: average,
+    ratio,
+    xp: average > 0 ? Math.max(1, Math.round(amount * ratio)) : 1
+  };
+}
+
+/* Старая формула (1 XP за средний заказ) нужна только для пересчёта
+   уже выданных наград в миграции order_rewards_v2. */
+function legacyOrderXpReward(category, budget){
+  const average = averageOrderBudget(category);
+  return {
+    averageBudget: average,
+    xp: average > 0 ? Math.max(1, Math.round(Number(budget || 0) / average)) : 1
+  };
+}
+
+/* Идемпотентно открывает достижение и обновляет счётчик получивших. */
+function unlockAchievement(userId, achievementId){
+  const res = db.prepare('INSERT OR IGNORE INTO user_achievements (user_id, achievement_id, unlocked_at) VALUES (?,?,?)')
+    .run(userId, achievementId, new Date().toISOString());
+  if(Number(res.changes) > 0){
+    db.prepare('UPDATE achievements SET unlocked_count = unlocked_count + 1 WHERE id = ?').run(achievementId);
+    return true;
+  }
+  return false;
+}
+
+/* Достижения исполнителя, которые зависят от завершённых заказов. */
+function syncOrderAchievements(userId){
+  const completed = db.prepare("SELECT COUNT(*) AS c FROM orders WHERE assignee_id = ? AND status = 'completed'").get(userId).c;
+  const unlocked = [];
+  if(Number(completed) >= 1 && unlockAchievement(userId, 'a1')) unlocked.push('a1');
+  return unlocked;
 }
 
 function applyExperience(userId, amount){
@@ -2303,7 +2424,7 @@ function updateProjectStatus(projectId, status, userId){
   const rewards = [];
 
   if(status === 'completed' && !wasCompleted){
-    const calc = projectXpReward(project.category, project.budget);
+    const calc = projectXpReward(project.budget);
     xpCoefficient = calc.coefficient;
     xpReward = calc.xp;
 

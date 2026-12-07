@@ -65,14 +65,14 @@ let projectChats = [];
 let orderChats = [];
 
 let projects = [
-  {id:'p1',title:'Собрать вертикальный срез игры на Unity',description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',clientName:'ООО «Серебряный Рог»',category:'Программирование', budget:280000,difficulty:5,applicantsCount:14,deadlineDays:45,tags:['Unity','C#','Прототип','Оптимизация'],postedAt:'2025-01-12T09:00:00Z',requiredLevel:40},
-  {id:'p2',title:'Доработать боевую систему — страдает баланс',description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',clientName:'ИП Бзик',category:'Геймдизайн', budget:65000,difficulty:3,applicantsCount:8,deadlineDays:12,tags:['Механики','Баланс','Анимация'],postedAt:'2025-01-18T14:30:00Z',requiredLevel:15},
-  {id:'p3',title:'Разработать визуальный стиль для инди-игры',description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',clientName:'Тихая Прибыль',category:'2D-арт и UI', budget:38000,difficulty:2,applicantsCount:21,deadlineDays:7,tags:['Концепт-арт','Иконки','Спрайты'],postedAt:'2025-01-20T08:15:00Z',requiredLevel:5},
-  {id:'p4',title:'Настроить выделенные серверы для мультиплеера',description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',clientName:'Маркетплейс «Все Товары»',category:'Программирование', budget:145000,difficulty:4,applicantsCount:6,deadlineDays:21,tags:['Мультиплеер','Оптимизация','C++'],postedAt:'2025-01-15T11:00:00Z',requiredLevel:30},
-  {id:'p5',title:'Провести плейтест и собрать обратную связь',description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',clientName:'FreelanceRPG Research',category:'QA и плейтесты', budget:72000,difficulty:3,applicantsCount:5,deadlineDays:18,tags:['Плейтест','Механики','Баланс'],postedAt:'2025-01-19T16:45:00Z',requiredLevel:20},
-  {id:'p6',title:'Портировать игру на мобильные устройства',description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',clientName:'Странствующие Торговцы',category:'Программирование', budget:210000,difficulty:4,applicantsCount:11,deadlineDays:60,tags:['Unity','Мультиплеер','Оптимизация'],postedAt:'2025-01-10T10:20:00Z',requiredLevel:35},
-  {id:'p7',title:'Написать лор и диалоги для RPG',description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',clientName:'Таверна «Деплой»',category:'Нарратив и локализация', budget:24000,difficulty:2,applicantsCount:17,deadlineDays:10,tags:['Сценарий','Лор','Диалоги'],postedAt:'2025-01-21T09:30:00Z',requiredLevel:5},
-  {id:'p8',title:'Собрать систему экономики и прогрессии',description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',clientName:'FreelanceRPG Research',category:'Геймдизайн', budget:195000,difficulty:5,applicantsCount:4,deadlineDays:35,tags:['Экономика','Баланс','Планирование'],postedAt:'2025-01-14T13:10:00Z',requiredLevel:45},
+  {id:'p1',title:'Собрать вертикальный срез игры на Unity',description:'Нужен играбельный вертикальный срез: управление персонажем, боевая система, один уровень и сохранение прогресса. Проект на Unity, целевая платформа — PC.',clientName:'ООО «Серебряный Рог»',budget:280000,difficulty:5,applicantsCount:14,tags:['Unity','C#','Прототип','Оптимизация'],postedAt:'2025-01-12T09:00:00Z',requiredLevel:40},
+  {id:'p2',title:'Доработать боевую систему — страдает баланс',description:'Есть прототип экшена, но бои ощущаются вяло: нужно настроить тайминги, урон и обратную связь. Ожидаем более отзывчивый геймплей.',clientName:'ИП Бзик',budget:65000,difficulty:3,applicantsCount:8,tags:['Механики','Баланс','Анимация'],postedAt:'2025-01-18T14:30:00Z',requiredLevel:15},
+  {id:'p3',title:'Разработать визуальный стиль для инди-игры',description:'Нужен концепт-арт, палитра, иконки и UI-кит в едином стиле. Жанр — фэнтезийный рогалик, аудитория — PC и консоли.',clientName:'Тихая Прибыль',budget:38000,difficulty:2,applicantsCount:21,tags:['Концепт-арт','Иконки','Спрайты'],postedAt:'2025-01-20T08:15:00Z',requiredLevel:5},
+  {id:'p4',title:'Настроить выделенные серверы для мультиплеера',description:'Подготовить инфраструктуру к запуску сетевой игры: матчмейкинг, синхронизация, автоскейлинг и мониторинг нагрузки.',clientName:'Маркетплейс «Все Товары»',budget:145000,difficulty:4,applicantsCount:6,tags:['Мультиплеер','Оптимизация','C++'],postedAt:'2025-01-15T11:00:00Z',requiredLevel:30},
+  {id:'p5',title:'Провести плейтест и собрать обратную связь',description:'Нужно провести 12 игровых сессий с фокус-группой, собрать телеметрию и карту проблем. Итог — отчёт и приоритеты правок.',clientName:'FreelanceRPG Research',budget:72000,difficulty:3,applicantsCount:5,tags:['Плейтест','Механики','Баланс'],postedAt:'2025-01-19T16:45:00Z',requiredLevel:20},
+  {id:'p6',title:'Портировать игру на мобильные устройства',description:'iOS + Android: адаптация управления, оптимизация под слабые устройства, push-уведомления и оффлайн-режим.',clientName:'Странствующие Торговцы',budget:210000,difficulty:4,applicantsCount:11,tags:['Unity','Мультиплеер','Оптимизация'],postedAt:'2025-01-10T10:20:00Z',requiredLevel:35},
+  {id:'p7',title:'Написать лор и диалоги для RPG',description:'Нужен сценарий побочной линии, диалоги с ветвлением и локализация на английский. Тон — тёмное фэнтези с юмором.',clientName:'Таверна «Деплой»',budget:24000,difficulty:2,applicantsCount:17,tags:['Сценарий','Лор','Диалоги'],postedAt:'2025-01-21T09:30:00Z',requiredLevel:5},
+  {id:'p8',title:'Собрать систему экономики и прогрессии',description:'Спроектировать экономику метапрогрессии: валюты, награды, крафт и баланс. Нужны таблицы, симуляция и рекомендации.',clientName:'FreelanceRPG Research',budget:195000,difficulty:5,applicantsCount:4,tags:['Экономика','Баланс','Планирование'],postedAt:'2025-01-14T13:10:00Z',requiredLevel:45},
 ];
 
 /* Заказы — мини-поручения для одного исполнителя */
@@ -131,8 +131,8 @@ let myServices = [     // услуги текущего пользователя
   {id:'sv2',title:'Геймдизайн-консультация',description:'Разберу механики, баланс и экономику вашей игры, дам рекомендации по развитию.',price:5000,deliveryDays:1,category:'Геймдизайн',tags:['Механики','Баланс','Экономика']}
 ];
 let myApplications = [ // отклики текущего пользователя
-  {id:'ap1',projectId:'p2',title:'Доработать боевую систему — страдает баланс',category:'Геймдизайн', budget:65000,status:'open',deadlineDays:12,createdAt:'2025-01-18T15:00:00Z'},
-  {id:'ap2',projectId:'p7',title:'Написать лор и диалоги для RPG',category:'Нарратив и локализация',budget:24000,status:'open',deadlineDays:10,createdAt:'2025-01-21T10:00:00Z'}
+  {id:'ap1',projectId:'p2',title:'Доработать боевую систему — страдает баланс',budget:65000,status:'open',tags:['Механики','Баланс','Анимация'],createdAt:'2025-01-18T15:00:00Z'},
+  {id:'ap2',projectId:'p7',title:'Написать лор и диалоги для RPG',budget:24000,status:'open',tags:['Сценарий','Лор','Диалоги'],createdAt:'2025-01-21T10:00:00Z'}
 ];
 let serviceOffers = [ // публичный каталог услуг специалистов
   {id:'of1',title:'Игровой прототип на Unity',description:'Соберу играбельный прототип: управление, базовые механики, UI и сборка под ПК. Отдам исходники и инструкцию по запуску.', price:65000,deliveryDays:10,userId:'s1',userName:'Эльдар Воронин',handle:'@codeblade',specialization:'Unity-разработчик',level:78,initials:'ЭВ',grad:'grad-1',rating:4.97,isOnline:true,category:'Программирование',tags:['Unity','C#','Прототип']},
@@ -614,7 +614,7 @@ function projectCardHTML(p, options){
           '<i data-lucide="clock" class="icon" style="width:.875rem;height:.875rem"></i>'+timeAgo(p.postedAt)+
         '</span>'+
         '<span class="proj-meta-right" style="display:inline-flex;align-items:center;gap:.375rem;flex-wrap:wrap;justify-content:flex-end">'+
-          '<span class="tag tag-primary">'+esc(p.category)+'</span>'+visBadge+
+          visBadge+
         '</span>'+
       '</div>'+
       '<p class="proj-desc">'+esc(p.description)+'</p>'+
@@ -624,7 +624,6 @@ function projectCardHTML(p, options){
         (p.xpReward ? '<span title="Опыт за выполнение проекта" style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="zap" class="icon" style="width:.875rem;height:.875rem"></i>'+fmt(p.xpReward)+' XP</span>' : '')+
         '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="users" class="icon" style="width:.875rem;height:.875rem"></i>'+p.applicantsCount+'</span>'+
         (members ? '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="user-check" class="icon" style="width:.875rem;height:.875rem"></i>'+members+'</span>' : '')+
-        '<span style="display:inline-flex;align-items:center;gap:.25rem"><i data-lucide="clock" class="icon" style="width:.875rem;height:.875rem"></i>'+p.deadlineDays+' дн.</span>'+
       '</div>'+
       (options.guest
         ? '<button class="proj-cta locked" type="button" data-guest-cta="order">'+
@@ -681,15 +680,14 @@ function initProjectFilters(){
   const resetBtn = document.getElementById('resetProjectFilters');
   if(!tagSel || !priceMinInp || !priceMaxInp || !dateSel || !sortSel || !resetBtn) return;
 
-  // Категории и теги — только из единой геймдев-таксономии, как в форме проекта
-  const categoryNames = new Set();
-  (categories || []).forEach(c=> categoryNames.add(c.name));
-  const categoryOptions = ['<option value="">Все категории</option>'] +
-    [...categoryNames].map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
+  // Направления — группы тегов; отдельной категории у проекта больше нет.
+  const directionNames = new Set((tagCatalog || []).map(g=>g.category).filter(Boolean));
+  const directionOptions = ['<option value="">Все направления</option>'] +
+    [...directionNames].map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
   if(categorySel){
-    categorySel.innerHTML = categoryOptions;
+    categorySel.innerHTML = directionOptions;
     const fromUrl = new URLSearchParams(location.search).get('category');
-    if(fromUrl && categoryNames.has(fromUrl)) projectFilters.category = fromUrl;
+    if(fromUrl && directionNames.has(fromUrl)) projectFilters.category = fromUrl;
     categorySel.value = projectFilters.category;
   }
 
@@ -967,9 +965,17 @@ async function takeOrder(id, btn){
 async function finishOrder(id, btn){
   if(btn) btn.disabled = true;
   try {
-    await api('/api/orders/'+encodeURIComponent(id), { method:'PATCH', body:{ status:'completed' } });
+    const res = await api('/api/orders/'+encodeURIComponent(id), { method:'PATCH', body:{ status:'completed' } });
+    const reward = res && res.reward;
     closeModal();
-    toast('Заказ завершён', 'Поручение отмечено выполненным.');
+    if(reward && reward.xpGained){
+      const achievement = reward.achievements && reward.achievements.includes('a1')
+        ? ' · открыто достижение «Первый заказ»'
+        : '';
+      toast('Заказ завершён', 'Исполнитель получил ' + fmt(reward.xpGained) + ' XP' + achievement + '.');
+    } else {
+      toast('Заказ завершён', 'Поручение отмечено выполненным.');
+    }
     await refreshData();
     renderOrders();
   } catch(e){
@@ -1033,6 +1039,7 @@ function orderDetailHTML(o){
     '<p class="order-detail-desc">'+esc(o.description)+'</p>'+
     '<div class="order-detail-grid">'+
       orderDetailItem('wallet', 'Бюджет', formatMoney(o.budget))+
+      orderDetailItem('zap', 'Награда исполнителю', (o.xpReward || 1)+' XP')+
       orderDetailItem('timer', 'Срок', o.deadlineDays+' дн.')+
       orderDetailItem('building-2', 'Заказчик', o.clientName)+
       orderDetailItem('user-check', 'Исполнитель', o.assigneeName || 'Пока не назначен')+
@@ -1188,9 +1195,13 @@ function parsePriceRange(range){
 function filterAndSortProjects(){
   let list = [...projects];
 
-  // Категория (направление)
+  // Направление — группа тегов, к которой относится проект.
   if(projectFilters.category){
-    list = list.filter(p=> p.category === projectFilters.category);
+    const group = (tagCatalog || []).find(g=>g.category === projectFilters.category);
+    const directionTags = new Set((group && group.tags) || []);
+    if(directionTags.size){
+      list = list.filter(p=> (p.tags || []).some(t=> directionTags.has(t)));
+    }
   }
 
   // Доступ: публичные / закрытые / мои проекты
@@ -1520,9 +1531,8 @@ function renderProfilePage(){
                 '<span class="app-status"><i data-lucide="circle-dot" class="icon"></i>'+(p.status === 'open' ? 'Открыт' : 'Закрыт')+'</span>'+
               '</div>'+
               '<div class="app-meta">'+
-                '<span><i data-lucide="folder" class="icon"></i>'+esc(p.category)+'</span>'+
                 '<span><i data-lucide="calendar" class="icon"></i>'+timeAgo(p.postedAt)+'</span>'+
-                '<span><i data-lucide="clock" class="icon"></i>срок '+p.deadlineDays+' дн.</span>'+
+                (p.tags && p.tags.length ? '<span><i data-lucide="tag" class="icon"></i>'+p.tags.slice(0,3).map(esc).join(', ')+'</span>' : '')+
                 '<span><i data-lucide="users" class="icon"></i>'+p.applicantsCount+' '+plural(p.applicantsCount, 'отклик', 'отклика', 'откликов')+'</span>'+
               '</div>'+
             '</div>'+
@@ -1535,7 +1545,7 @@ function renderProfilePage(){
       : '<div class="empty-state">'+
           '<div class="empty-state-icon"><i data-lucide="file-text" class="icon"></i></div>'+
           '<h3>Проектов пока нет</h3>'+
-          '<p>Опишите задачу, укажите бюджет и срок — пользователи откликнутся.</p>'+
+          '<p>Опишите задачу, укажите бюджет и теги — пользователи откликнутся.</p>'+
           '<button class="btn btn-primary" type="button" data-client-new-project><i data-lucide="plus" class="icon"></i>Создать проект</button>'+
         '</div>';
     ordersEl.querySelectorAll('[data-client-new-project]').forEach(btn=>{
@@ -1586,6 +1596,21 @@ function renderProfilePage(){
     }
   }
   setText('profileSkillsCount', skillList.length ? skillList.length + ' ' + plural(skillList.length, 'направление', 'направления', 'направлений') : '');
+
+  const achievementsEl = document.getElementById('profileAchievements');
+  if(achievementsEl){
+    const unlocked = new Set((u.unlockedAchievements || []).map(String));
+    const earned = (achievements || []).filter(a=> unlocked.has(String(a.id)));
+    achievementsEl.innerHTML = earned.length
+      ? earned.slice(0, 6).map(a=>(
+          '<div class="ach-mini">'+
+            '<div class="ach-mini-icon"><i data-lucide="'+esc(a.icon || 'award')+'" class="icon"></i></div>'+
+            '<div><div class="ach-mini-name">'+esc(a.name)+'</div>'+
+            '<div class="ach-mini-desc">'+esc(a.description)+'</div></div>'+
+          '</div>'
+        )).join('')
+      : '<div class="ach-mini ach-empty"><div class="ach-mini-desc">Достижений пока нет. Завершите первый заказ, чтобы открыть «Первый заказ».</div></div>';
+  }
 
   const reviewList = Array.isArray(u.reviews) ? u.reviews : (Array.isArray(reviews) ? reviews : []);
   setText('profileReviewsRating', '★ ' + Number(u.rating || 0).toFixed(2));
@@ -1848,9 +1873,8 @@ function applicationCardHTML(a){
           '<span class="app-status"><i data-lucide="check" class="icon"></i>Отклик отправлен</span>'+
         '</div>'+
         '<div class="app-meta">'+
-          '<span><i data-lucide="folder" class="icon"></i>'+esc(a.category)+'</span>'+
           '<span><i data-lucide="calendar" class="icon"></i>'+timeAgo(a.createdAt)+'</span>'+
-          '<span><i data-lucide="clock" class="icon"></i>срок '+a.deadlineDays+' дн.</span>'+
+          (a.tags && a.tags.length ? '<span><i data-lucide="tag" class="icon"></i>'+a.tags.slice(0,3).map(esc).join(', ')+'</span>' : '')+
         '</div>'+
       '</div>'+
       '<div class="app-card-side">'+
@@ -2079,7 +2103,6 @@ function uniqueTagGroups(){
 }
 
 function openProjectModal(){
-  const catOptions = categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
   const roleOptions = projectRoles.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('');
   const tagGroups = uniqueTagGroups().map(group=>(
     '<div class="tag-group">'+
@@ -2102,12 +2125,8 @@ function openProjectModal(){
       '<div class="modal-grid">'+
         '<label class="field modal-field-full"><span class="field-label">Название проекта</span>'+
           '<input name="title" maxlength="120" placeholder="Например: Собрать игровой прототип на Unity" required /></label>'+
-        '<label class="field"><span class="field-label">Категория</span>'+
-          '<select name="category">'+catOptions+'</select></label>'+
         '<label class="field"><span class="field-label">Бюджет, ₽</span>'+
           '<input name="budget" type="number" min="100" max="10000000" step="500" placeholder="50000" required /></label>'+
-        '<label class="field"><span class="field-label">Срок, дней</span>'+
-          '<input name="deadlineDays" type="number" min="1" max="365" placeholder="14" required /></label>'+
         '<div class="field modal-field-full"><span class="field-label">Доступ к проекту</span>'+
           '<div class="visibility-options">'+
             '<label class="visibility-option">'+
@@ -2122,7 +2141,7 @@ function openProjectModal(){
             '</label>'+
           '</div>'+
         '</div>'+
-        '<div class="field modal-field-full"><span class="field-label">Теги по категориям</span>'+
+        '<div class="field modal-field-full"><span class="field-label">Теги по направлениям</span>'+
           '<div class="tag-picker" id="modalTagPicker">'+tagGroups+'</div>'+
           '<p class="modal-hint">Отметьте подходящие технологии и направления — до 8 тегов.</p>'+
         '</div>'+
@@ -2142,9 +2161,7 @@ function openProjectModal(){
       const payload = {
         title: formValue(fd, 'title'),
         description: formValue(fd, 'description'),
-        category: formValue(fd, 'category'),
         budget: Number(formValue(fd, 'budget')),
-        deadlineDays: Number(formValue(fd, 'deadlineDays')),
         visibility: formValue(fd, 'visibility') === 'private' ? 'private' : 'public',
         tags: [...selectedTags],
         members: invites.map(x=>({ nickname: x.nickname, role: x.role }))
@@ -2152,7 +2169,6 @@ function openProjectModal(){
       if(payload.title.length < 5) throw new Error('Название — минимум 5 символов.');
       if(payload.description.length < 20) throw new Error('Описание — минимум 20 символов.');
       if(!Number.isFinite(payload.budget) || payload.budget < 100) throw new Error('Укажите бюджет от 100 ₽.');
-      if(!Number.isFinite(payload.deadlineDays) || payload.deadlineDays < 1) throw new Error('Укажите срок в днях.');
 
       if(!API_MODE){
         const owner = currentUser ? currentUser : null;
@@ -2177,8 +2193,8 @@ function openProjectModal(){
         projects.unshift({
           id:'p'+Date.now(), title:payload.title, description:payload.description,
           clientName:owner ? owner.name : 'Вы',
-          category:payload.category, budget:payload.budget,
-          applicantsCount:0, deadlineDays:payload.deadlineDays,
+          budget:payload.budget,
+          applicantsCount:0,
           tags:payload.tags, postedAt:new Date().toISOString(),
           visibility:payload.visibility, members, membersCount:members.length,
           isMine:!!owner, isMember:!!owner, canChat:!!owner, myRole: owner ? 'Владелец' : null,
@@ -2928,9 +2944,9 @@ function renderProjectPage(p){
   const el = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent = v; };
   el('projectTitle', p.title);
   el('projectDescription', p.description || 'Без описания.');
-  el('projectMeta', `${p.category} · ${p.deadlineDays} дн. · награда ${fmt(p.xpReward || 0)} XP`);
+  el('projectMeta', `Награда за выполнение — ${fmt(p.xpReward || 0)} XP`);
   el('projectBudget', formatMoney(p.budget));
-  el('projectDeadline', `${p.deadlineDays} дн.`);
+  el('projectReward', `${fmt(p.xpReward || 0)} XP`);
   el('projectApplicants', p.applicantsCount);
   el('projectMembersCount', (p.members || []).length);
   el('projectStatus', p.status === 'open' ? 'Открыт' : (p.status === 'closed' ? 'Закрыт' : 'Завершён'));
@@ -2942,7 +2958,6 @@ function renderProjectPage(p){
     parts.push(p.visibility === 'private'
       ? '<span class="tag tag-private"><i data-lucide="lock" class="icon"></i>Закрытый проект</span>'
       : '<span class="tag tag-public"><i data-lucide="globe" class="icon"></i>Публичный проект</span>');
-    parts.push('<span class="tag">'+esc(p.category)+'</span>');
     if(p.myRole) parts.push('<span class="tag">Ваша роль: '+esc(p.myRole)+'</span>');
     badges.innerHTML = parts.join('');
   }
